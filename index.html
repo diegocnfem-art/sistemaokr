@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de OKRs - Curso de Assessoria Parlamentar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;color:#333;line-height:1.6;margin:0;padding:20px;}
+        .container{max-width:1150px;margin:0 auto;background:#fff;padding:30px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.08);}
+        header{border-bottom:4px solid #003366;padding-bottom:15px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;}
+        .header-left{display:flex;align-items:center;gap:15px;flex:1;min-width:200px;}
+        .logo-area{width:65px;height:65px;border:2px dashed #005A9C;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.6em;color:#005A9C;text-align:center;background:#f0f4f8;flex-shrink:0;cursor:pointer;}
+        .logo-area:hover{background:#e7f3ff;border-style:solid;}
+        .header-titles h1{color:#003366;margin:0;font-size:1.4em;}
+        .versao{display:inline-block;background:#005A9C;color:#fff;font-size:.65em;padding:2px 8px;border-radius:10px;font-weight:bold;vertical-align:middle;margin-left:8px;}
+        .identidade{font-size:.8em;color:#666;text-align:right;}
+        .ciclo-btn{display:inline-flex;align-items:center;gap:6px;background:#f0f4f8;border:1px solid #ddd;padding:4px 10px;border-radius:15px;cursor:pointer;font-size:.85em;color:#003366;font-weight:bold;margin-top:4px;margin-right:5px;}
+        .ciclo-btn:hover{background:#e7f3ff;border-color:#005A9C;}
+        .btn-sync{color:#005A9C;border-color:#005A9C;background:#e7f3ff;}
+        .btn-export{color:#0B875B;border-color:#0B875B;background:#f0f8f4;}
+        .btn-import{color:#e67e22;border-color:#e67e22;background:#fdf6ee;}
+        .tabs{display:flex;border-bottom:2px solid #ddd;margin-bottom:25px;overflow-x:auto;}
+        .tab{padding:11px 15px;cursor:pointer;font-weight:bold;color:#666;border-bottom:3px solid transparent;white-space:nowrap;font-size:.85em;}
+        .tab:hover{background:#f0f4f8;color:#005A9C;}
+        .tab.active{color:#005A9C;border-bottom-color:#005A9C;background:#f0f4f8;}
+        .tab-content{display:none;}
+        .tab-content.active{display:block;}
+        .form-group{margin-bottom:14px;}
+        label{display:block;font-weight:bold;margin-bottom:4px;color:#003366;font-size:.85em;}
+        input[type="text"],input[type="number"],input[type="date"],input[type="url"],textarea,select{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:5px;font-family:inherit;font-size:.9em;box-sizing:border-box;}
+        input:focus,textarea:focus,select:focus{border-color:#005A9C;outline:none;box-shadow:0 0 5px rgba(0,90,156,.2);}
+        textarea{resize:vertical;min-height:55px;}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+        .btn{padding:8px 14px;border:none;border-radius:5px;cursor:pointer;font-weight:bold;font-size:.85em;}
+        .btn-primary{background:#005A9C;color:#fff;}
+        .btn-primary:hover{background:#004080;}
+        .btn-success{background:#0B875B;color:#fff;}
+        .btn-success:hover{background:#096847;}
+        .btn-warning{background:#e67e22;color:#fff;}
+        .btn-warning:hover{background:#b35d00;}
+        .btn-danger{background:#dc3545;color:#fff;padding:4px 9px;font-size:.75em;}
+        .btn-sm{padding:4px 9px;font-size:.75em;}
+        .btn-ghost{background:#f0f0f0;color:#333;}
+        .btn-ghost:hover{background:#e0e0e0;}
+        .btn-print{background:#6a4c93;color:#fff;}
+        .btn-print:hover{background:#4f3672;}
+        .card{border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin-bottom:16px;background:#fafafa;}
+        .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #ddd;padding-bottom:8px;flex-wrap:wrap;gap:6px;}
+        .card-header h3{margin:0;color:#003366;font-size:.98em;}
+        .alerta{padding:10px 14px;border-radius:5px;margin-bottom:16px;font-size:.84em;}
+        .alerta-info{background:#e7f3ff;border-left:5px solid #005A9C;}
+        .alerta-warn{background:#fff3cd;border-left:5px solid #ffc107;}
+        .alerta-success{background:#d4edda;border-left:5px solid #0B875B;}
+        .alerta-erro{background:#f8d7da;border-left:5px solid #dc3545;}
+        .swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+        .swot-card{background:#fff;border-radius:8px;padding:14px;border:1px solid #ddd;}
+        .swot-card h4{margin:0 0 8px 0;font-size:.92em;display:flex;justify-content:space-between;align-items:center;}
+        .swot-card.f{border-top:5px solid #0B875B;}
+        .swot-card.w{border-top:5px solid #dc3545;}
+        .swot-card.o{border-top:5px solid #005A9C;}
+        .swot-card.a{border-top:5px solid #e67e22;}
+        .add-form{display:flex;gap:6px;margin-top:8px;}
+        .add-form input{flex:1;padding:6px;font-size:.82em;}
+        .chip-container{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;min-height:8px;}
+        .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;font-size:.76em;background:#e0e0e0;cursor:pointer;border:2px solid transparent;user-select:none;max-width:100%;}
+        .chip:hover{transform:translateY(-1px);}
+        .chip.selected{border-color:#003366;box-shadow:0 0 0 2px rgba(0,90,156,.2);}
+        .chip.f{background:#d4edda;color:#0B875B;}
+        .chip.w{background:#f8d7da;color:#dc3545;}
+        .chip.o{background:#d4e8ff;color:#005A9C;}
+        .chip.a{background:#ffe8cc;color:#b35d00;}
+        .chip.fofa{background:#e6e6fa;color:#6a4c93;}
+        .chip.proj-ok{background:#d4edda;color:#0B875B;border:1px dashed #0B875B;}
+        .chip.proj-warn{background:#fff3cd;color:#856404;border:1px dashed #ffc107;}
+        .chip-remove{background:none;border:none;cursor:pointer;color:inherit;opacity:.6;font-size:1em;padding:0 0 0 3px;}
+        .chip-remove:hover{opacity:1;}
+        .link-badge{font-size:.65em;padding:1px 5px;border-radius:8px;margin-left:3px;}
+        .link-badge.linked{background:rgba(11,135,91,.2);color:#0B875B;}
+        .link-badge.orphan{background:rgba(255,193,7,.3);color:#856404;}
+        .fofa-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px;}
+        .fofa-quadrant{background:#f9f9f9;border-radius:8px;padding:14px;border:2px dashed #ccc;min-height:140px;}
+        .fofa-quadrant.fo{border-color:#0B875B;background:#f0f8f4;}
+        .fofa-quadrant.fa{border-color:#005A9C;background:#f0f4fa;}
+        .fofa-quadrant.wo{border-color:#e67e22;background:#fdf6ee;}
+        .fofa-quadrant.wa{border-color:#dc3545;background:#faf0f1;}
+        .fofa-quadrant h4{margin-top:0;font-size:.9em;color:#003366;}
+        .fofa-desc{font-size:.74em;color:#666;margin-bottom:8px;font-style:italic;}
+        .fofa-entry{background:#fff;border:1px solid #ddd;border-radius:5px;padding:8px;margin-bottom:6px;font-size:.82em;}
+        .fofa-items{font-size:.76em;color:#666;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+        .fofa-text{color:#333;margin-bottom:4px;}
+        .fofa-actions{text-align:right;}
+        .swot-block{background:#f0f4f8;border-left:4px solid #005A9C;padding:8px 12px;margin:8px 0;border-radius:4px;}
+        .swot-block-title{font-size:.78em;font-weight:bold;color:#005A9C;margin-bottom:5px;}
+        .swot-list{display:flex;flex-direction:column;gap:3px;}
+        .swot-item{font-size:.8em;display:flex;gap:6px;align-items:flex-start;}
+        .swot-item .letra{font-weight:bold;padding:1px 6px;border-radius:8px;font-size:.85em;flex-shrink:0;}
+        .swot-item .letra.f{background:#d4edda;color:#0B875B;}
+        .swot-item .letra.w{background:#f8d7da;color:#dc3545;}
+        .swot-item .letra.o{background:#d4e8ff;color:#005A9C;}
+        .swot-item .letra.a{background:#ffe8cc;color:#b35d00;}
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;overflow-y:auto;}
+        .modal.show{display:flex;}
+        .modal-content{background:#fff;border-radius:10px;padding:22px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);margin:auto;}
+        .modal-wide{max-width:900px;}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;border-bottom:2px solid #eee;padding-bottom:10px;position:sticky;top:0;background:#fff;z-index:5;}
+        .modal-header h2{margin:0;color:#003366;font-size:1.1em;}
+        .modal-close{background:none;border:none;font-size:1.5em;cursor:pointer;color:#999;}
+        .modal-close:hover{color:#333;}
+        .modal-footer{text-align:right;margin-top:18px;display:flex;gap:10px;justify-content:flex-end;padding-top:12px;border-top:1px solid #eee;position:sticky;bottom:0;background:#fff;}
+        .form-section{border:1px solid #eee;border-radius:6px;padding:12px;margin-bottom:12px;background:#fafbfc;}
+        .form-section-title{font-size:.86em;font-weight:bold;color:#005A9C;margin:0 0 10px 0;padding-bottom:6px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:6px;}
+        .form-section-title .num{background:#005A9C;color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.7em;}
+        .progress-bar{background:#e0e0e0;border-radius:10px;height:16px;overflow:hidden;margin:4px 0;}
+        .progress-fill{height:100%;text-align:center;color:#fff;font-size:.68em;font-weight:bold;line-height:16px;transition:width .5s;}
+        .bg-green{background:#0B875B;}
+        .bg-yellow{background:#e67e22;}
+        .bg-red{background:#dc3545;}
+        .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+        .dash-card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;text-align:center;}
+        .dash-card h3{margin:0 0 6px 0;font-size:.76em;color:#666;}
+        .dash-card .valor{font-size:1.8em;font-weight:bold;color:#003366;}
+        .dash-card.warn{border-color:#ffc107;background:#fffef5;}
+        .dash-card.warn .valor{color:#e67e22;}
+        .dash-card.success{border-color:#0B875B;background:#f0f8f4;}
+        .dash-card.success .valor{color:#0B875B;}
+        .orphan-section{background:#fffef5;border:1px solid #ffc107;border-radius:8px;padding:12px;margin:15px 0;}
+        .orphan-section h4{margin-top:0;color:#856404;font-size:.9em;}
+        .orphan-section ul{margin:8px 0 0 0;padding-left:18px;}
+        .orphan-section li{font-size:.82em;margin-bottom:4px;}
+        .checkin-item{border-bottom:1px solid #eee;padding:10px 0;}
+        .checkin-item:last-child{border-bottom:none;}
+        .checkin-header{display:flex;justify-content:space-between;font-size:.78em;color:#666;margin-bottom:4px;flex-wrap:wrap;gap:4px;}
+        .proj-card{border-left:5px solid #c9a227;background:#fffef9;}
+        .proj-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0;font-size:.83em;}
+        .proj-info-item{background:#fff;padding:6px 9px;border-radius:5px;border:1px solid #eee;}
+        .proj-info-item .label{font-size:.72em;color:#666;text-transform:uppercase;font-weight:bold;}
+        .proj-info-item .value{color:#333;}
+        .status-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.72em;font-weight:bold;}
+        .status-executando{background:#fff3cd;color:#856404;}
+        .status-concluido{background:#d4edda;color:#0B875B;}
+        .status-cancelado{background:#f8d7da;color:#dc3545;}
+        .chart-container{position:relative;height:300px;width:100%;}
+        .chart-fallback{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+        .chart-fallback-item{display:flex;align-items:center;gap:8px;}
+        .chart-fallback-label{font-size:.78em;min-width:120px;color:#333;}
+        .chart-fallback-bar{flex:1;height:22px;background:#e0e0e0;border-radius:11px;overflow:hidden;}
+        .chart-fallback-fill{height:100%;background:#005A9C;color:#fff;font-size:.7em;line-height:22px;padding-left:8px;font-weight:bold;transition:width .5s;}
+        .rodape{text-align:center;font-size:.72em;color:#999;margin-top:25px;padding-top:12px;border-top:1px solid #eee;}
+        .btn-imprimir{position:fixed;bottom:20px;right:20px;background:#003366;color:#fff;border:none;padding:12px 20px;border-radius:50px;font-size:.85em;font-weight:bold;cursor:pointer;z-index:1000;}
+        @media print{body{background:#fff;padding:0;}.container{box-shadow:none;padding:0;max-width:100%;}.tabs,.btn,.btn-imprimir,.add-form,.modal{display:none!important;}.tab-content{display:block!important;page-break-after:always;}}
+        @media (max-width:700px){.swot-grid,.fofa-grid,.form-row,.form-row-3{grid-template-columns:1fr;}}
+        .link-card{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;text-decoration:none;color:#333;transition:all .2s;}
+        .link-card:hover{background:#f0f8ff;border-color:#005A9C;transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,.05);}
+        .link-icon{font-size:1.5em;}
+        .link-info h4{margin:0 0 4px 0;color:#005A9C;font-size:.95em;}
+        .link-info p{margin:0;font-size:.78em;color:#666;}
+        .grid-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
+        #status-salvamento {position:fixed; bottom:80px; right:20px; padding:10px 15px; border-radius:5px; font-size:.85em; display:none; z-index:1001; color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.15);}
+        .status-success {background:#0B875B;}
+        .status-error {background:#dc3545;}
+        .status-info {background:#005A9C;}
+    </style>
+</head>
+<body>
+    <button class="btn-imprimir" onclick="window.print()">Imprimir / PDF</button>
+    <div id="status-salvamento"></div>
+
+    <!-- MODAIS -->
+    <div id="modal-ciclo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>⚙️ Configurar Ciclo</h2><button class="modal-close" onclick="fecharModal('modal-ciclo')">×</button></div>
+            <div class="alerta alerta-info">O ciclo define o período de vigência dos OKRs e dos check-ins.</div>
+            <div class="form-group"><label>Nome do Ciclo</label><input type="text" id="ciclo-nome" placeholder="Ex: 1º Trimestre / 2027"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Data de Início</label><input type="date" id="ciclo-inicio"></div>
+                <div class="form-group"><label>Data de Fim</label><input type="date" id="ciclo-fim"></div>
+            </div>
+            <div class="form-group"><label>Ano de Referência</label><input type="number" id="ciclo-ano" min="2024" max="2100" placeholder="2027"></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-ciclo')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarCiclo()">Salvar Ciclo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-fofa" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Nova Estratégia FOFA</h2><button class="modal-close" onclick="fecharModal('modal-fofa')">×</button></div>
+            <div class="alerta alerta-info">Combine itens da SWOT para gerar uma ação estratégica.</div>
+            <div class="form-group"><label>Tipo de cruzamento</label>
+                <select id="fofa-tipo" onchange="renderizarModalFOFA()">
+                    <option value="FO">FO — Forças × Oportunidades (Alavancagem)</option>
+                    <option value="FA">FA — Forças × Ameaças (Defesa)</option>
+                    <option value="WO">WO — Fraquezas × Oportunidades (Melhoria)</option>
+                    <option value="WA">WA — Fraquezas × Ameaças (Sobrevivência)</option>
+                </select>
+            </div>
+            <div class="form-group"><label id="fofa-label-g1">Selecione</label><div id="fofa-g1" class="chip-container"></div></div>
+            <div class="form-group"><label id="fofa-label-g2">Selecione</label><div id="fofa-g2" class="chip-container"></div></div>
+            <div class="form-group"><label>Ação Estratégica</label><textarea id="fofa-estrategia" placeholder="O que fazer combinando esses itens?"></textarea></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-fofa')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarFOFA()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-okr" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Novo Objetivo (OKR)</h2><button class="modal-close" onclick="fecharModal('modal-okr')">×</button></div>
+            <div class="alerta alerta-info"><strong>O Objetivo é qualitativo e inspirador.</strong> O "como fazer" virá do <strong>Projeto</strong>.</div>
+            <div class="form-group"><label>Objetivo (Qualitativo)</label><input type="text" id="okr-texto" placeholder="Ex: Melhorar a qualidade do atendimento ao cidadão"></div>
+            <div class="form-group"><label>Itens da SWOT que este Objetivo endereça</label><div id="okr-chips-swot" class="chip-container"></div></div>
+            <div class="form-group"><label>Estratégias FOFA que este Objetivo executa</label><div id="okr-chips-fofa" class="chip-container"></div></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-okr')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarObjetivo()">Salvar Objetivo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-kr" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Novo Resultado-Chave (KR)</h2><button class="modal-close" onclick="fecharModal('modal-kr')">×</button></div>
+            <div class="alerta alerta-info"><strong>O KR é quantitativo e mensurável.</strong></div>
+            <div class="form-group"><label>Descrição do KR</label><input type="text" id="kr-descricao" placeholder="Ex: Reduzir tempo de resposta de 12 para 5 dias"></div>
+            <div class="form-group">
+                <label>Tipo de Indicador</label>
+                <select id="kr-tipo" onchange="toggleKrTipo()">
+                    <option value="aumentar">📈 Aumentar (ex: visitas de 0 a 100)</option>
+                    <option value="reduzir">📉 Reduzir (ex: erros de 20 a 5)</option>
+                </select>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group" id="kr-valor-inicial-group" style="display:none;">
+                    <label>Valor Inicial</label>
+                    <input type="number" id="kr-valor-inicial" step="any" min="0" placeholder="20">
+                </div>
+                <div class="form-group"><label>Meta (valor alvo)</label><input type="number" id="kr-meta" step="any" min="0" placeholder="5"></div>
+                <div class="form-group"><label>Valor Atual</label><input type="number" id="kr-atual" step="any" min="0" placeholder="12"></div>
+                <div class="form-group"><label>Unidade</label><input type="text" id="kr-unidade" placeholder="dias, %, visitas"></div>
+            </div>
+            <div class="form-group">
+                <label>Projeto que já entrega este KR (opcional)</label>
+                <select id="kr-projeto"><option value="">— Nenhum —</option></select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-kr')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarKR()">Salvar KR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-projeto" class="modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header"><h2>Novo Projeto (TAP/5W2H)</h2><button class="modal-close" onclick="fecharModal('modal-projeto')">×</button></div>
+            <div class="alerta alerta-info"><strong>O Projeto é independente.</strong> Ele pode entregar um KR, cumprir uma promessa, ou ser solto.</div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">1</span> POR QUÊ? (Justificativa)</div>
+                <textarea id="proj-justificativa" placeholder="Problema a resolver..."></textarea>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">2</span> O QUÊ? (Identificação)</div>
+                <div class="form-group"><label>Título do Projeto</label><input type="text" id="proj-titulo" placeholder="Ex: Implantação do Sistema de Demandas"></div>
+                <div class="form-group"><label>Objetivo Geral do Projeto</label><textarea id="proj-obj-geral" placeholder="O que este projeto visa alcançar?"></textarea></div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">3</span> QUEM? (Pessoas)</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Público-alvo</label><input type="text" id="proj-publico" placeholder="Ex: 150 famílias"></div>
+                    <div class="form-group"><label>Responsável</label><input type="text" id="proj-responsavel" placeholder="Nome"></div>
+                </div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">4</span> COMO? (Execução)</div>
+                <div class="form-group"><label>Entregas Principais</label><textarea id="proj-entregas" placeholder="Uma por linha"></textarea></div>
+                <div class="form-group"><label>Indicadores de Sucesso</label><input type="text" id="proj-indicadores" placeholder="Ex: Redução de 40% no tempo de resposta"></div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">5</span> QUANDO? (Prazos e Riscos)</div>
+                <div class="form-row-3">
+                    <div class="form-group"><label>Data de Início</label><input type="date" id="proj-inicio"></div>
+                    <div class="form-group"><label>Data de Fim</label><input type="date" id="proj-fim"></div>
+                    <div class="form-group"><label>Custo Estimado (R$)</label><input type="number" id="proj-custo" step="0.01" min="0" placeholder="0.00"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Premissas</label><textarea id="proj-premissas" placeholder="O que precisa ser verdade"></textarea></div>
+                    <div class="form-group"><label>Restrições</label><textarea id="proj-restricoes" placeholder="Limitações"></textarea></div>
+                </div>
+                <div class="form-group"><label>Principais Riscos</label><textarea id="proj-riscos" placeholder="Ex: Resistência da equipe..."></textarea></div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title"><span class="num">6</span> ONDE? (Localização)</div>
+                <input type="text" id="proj-onde" placeholder="Ex: Município / Bairro / Gabinete central">
+            </div>
+            <div class="form-section" style="border:2px solid #0B875B;background:#f0f8f4;">
+                <div class="form-section-title" style="color:#0B875B;"><span class="num" style="background:#0B875B;">7</span> INTEGRAÇÃO COM KR</div>
+                <div class="form-group">
+                    <label>Qual KR este projeto entrega?</label>
+                    <select id="proj-kr" onchange="atualizarObjetivoDoProjeto()"><option value="">— Nenhum (projeto independente) —</option></select>
+                    <div id="proj-objetivo-info" style="font-size:.85em;color:#666;margin-top:8px;font-style:italic;">Projeto independente — sem vínculo com KR/Objetivo.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-projeto')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarProjeto()">Salvar Projeto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-proj-rapido" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Projeto Rápido</h2><button class="modal-close" onclick="fecharModal('modal-proj-rapido')">×</button></div>
+            <div class="alerta alerta-warn">Para ações simplórias. O projeto existe, mas sem detalhamento 5W2H.</div>
+            <div class="form-group"><label>Título do Projeto</label><input type="text" id="rapido-titulo" placeholder="Ex: Fazer 5 postagens no Instagram"></div>
+            <div class="form-group"><label>Este projeto entrega qual KR?</label><select id="rapido-kr"><option value="">— Nenhum —</option></select></div>
+            <div class="form-group"><label>Data de Conclusão</label><input type="date" id="rapido-data"></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-proj-rapido')">Cancelar</button>
+                <button class="btn btn-warning" onclick="salvarProjetoRapido()">Criar Projeto Rápido</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-prestacao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Prestação de Contas do Projeto</h2><button class="modal-close" onclick="fecharModal('modal-prestacao')">×</button></div>
+            <div id="prestacao-info" style="margin-bottom:15px;"></div>
+            <div class="form-group"><label>Status do Projeto</label>
+                <select id="prestacao-status">
+                    <option value="executando">Executando</option>
+                    <option value="concluido">Concluído</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Comprovação / Evidência</label>
+                <textarea id="prestacao-comprovacao" placeholder="Descreva as evidências..." style="min-height:100px;"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Data da Prestação</label><input type="date" id="prestacao-data"></div>
+                <div class="form-group"><label>Responsável pela Prestação</label><input type="text" id="prestacao-responsavel" placeholder="Nome"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="fecharModal('modal-prestacao')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarPrestacao()">Salvar Prestação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-area" onclick="alert('Edite o HTML e substitua este bloco por: <img src=\'sua-logo.png\' style=\'max-width:100%\'>')">LOGO</div>
+                <div class="header-titles">
+                    <h1>Painel de OKRs <span class="versao">v3.6.0</span></h1>
+                    <div style="font-size:.82em;color:#666;">Planejamento Estratégico · Ciclo · Prestação de Contas</div>
+                </div>
+            </div>
+            <div class="identidade">
+                <strong>Gabinete:</strong> [Nome do Gabinete]<br>
+                <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px; flex-wrap:wrap;">
+                    <button class="ciclo-btn" onclick="abrirModalCiclo()">
+                        <span>📅 Ciclo</span>
+                    </button>
+                    <button class="ciclo-btn btn-sync" onclick="confirmarSincronizacao()" title="Baixar dados salvos na planilha">
+                        <span>☁️ Sincronizar</span>
+                    </button>
+                    <button class="ciclo-btn btn-export" onclick="exportarDados()" title="Salvar uma cópia do seu planejamento no computador">
+                        <span>💾 Exportar</span>
+                    </button>
+                    <button class="ciclo-btn btn-import" onclick="document.getElementById('file-import').click()" title="Carregar um arquivo salvo no computador">
+                        <span>📂 Importar</span>
+                    </button>
+                    <input type="file" id="file-import" accept=".json" style="display:none;" onchange="importarDados(event)">
+                </div>
+                <br><span style="font-size:.85em;color:#999;display:inline-block;margin-top:4px;">Atualizado: <span id="ultima-atualizacao">—</span></span>
+                <br><span id="user-display" style="font-size:.85em;color:#005A9C;font-weight:bold;"></span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="mudarAba('diretrizes')">1. Diretrizes</div>
+            <div class="tab" onclick="mudarAba('fontes')">2. Fontes e Consultas</div>
+            <div class="tab" onclick="mudarAba('diagnostico')">3. SWOT</div>
+            <div class="tab" onclick="mudarAba('fofa')">4. FOFA</div>
+            <div class="tab" onclick="mudarAba('okrs')">5. OKRs</div>
+            <div class="tab" onclick="mudarAba('projetos')">6. Projetos</div>
+            <div class="tab" onclick="mudarAba('checkin')">7. Check-in</div>
+            <div class="tab" onclick="mudarAba('prestacao')">8. Prestação</div>
+            <div class="tab" onclick="mudarAba('dashboard')">9. Dashboard</div>
+        </div>
+
+        <!-- ABA 1: DIRETRIZES -->
+        <div id="diretrizes" class="tab-content active">
+            <div class="alerta alerta-info"><strong>Diretrizes do Mandato:</strong> Defina a base filosófica e os direcionamentos do mandato. Esses dados serão exibidos no topo do Plano Estratégico impresso.</div>
+            <div class="card">
+                <div class="form-group">
+                    <label>Missão (Qual o propósito do mandato?)</label>
+                    <textarea id="dir-missao" rows="2" placeholder="Ex: Representar a população com ética, transparência e foco em resultados..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Visão da Gestão do Quadriênio (Onde queremos chegar até o fim do mandato?)</label>
+                    <textarea id="dir-visao" rows="2" placeholder="Ex: Ser reconhecido como o mandato mais participativo e eficiente da história..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Valores (O que norteia as nossas ações?)</label>
+                    <textarea id="dir-valores" rows="2" placeholder="Ex: Ética, Transparência, Inovação, Compromisso Social..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Lema do Mandato (A ser definido pelos alunos)</label>
+                    <input type="text" id="dir-lema" placeholder="Ex: Trabalho, Transparência e Resultados!">
+                </div>
+                <button class="btn btn-success" onclick="salvarDiretrizes()">Salvar Diretrizes</button>
+            </div>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('fontes')">Avançar para Fontes →</button></div>
+        </div>
+
+        <!-- ABA 2: FONTES E CONSULTAS -->
+        <div id="fontes" class="tab-content">
+            <div class="alerta alerta-warn"><strong>Nota Importante:</strong> Diferente dos cargos do Executivo, os parlamentares não têm a obrigação legal de registrar um Plano de Governo no TSE. Portanto, para preencher as Diretrizes e a SWOT, vocês precisarão pesquisar a trajetória do político e o ideário do partido.</div>
+            <div class="card" style="border-left:5px solid #005A9C;">
+                <div class="card-header"><h3>🔗 Salvar Links de Pesquisa do Aluno</h3></div>
+                <p style="font-size:.85em;color:#666;">Salve aqui os links do perfil do candidato, notícias, entrevistas ou propostas antigas encontradas por vocês.</p>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome do Parlamentar / Político</label><input type="text" id="fonte-nome" placeholder="Ex: João da Silva"></div>
+                    <div class="form-group"><label>Partido</label><input type="text" id="fonte-partido" placeholder="Ex: PT, PL, MDB..."></div>
+                </div>
+                <div class="form-group"><label>Link do Perfil / Notícia / Proposta</label><input type="url" id="fonte-link" placeholder="https://..."></div>
+                <button class="btn btn-success" onclick="salvarFonte()">Salvar Link</button>
+                <div id="lista-fontes" style="margin-top:15px;"></div>
+            </div>
+            <h3 style="color:#003366;margin-top:25px;">🏛️ Bases de Dados Oficiais (Para Pesquisa)</h3>
+            <div class="grid-links">
+                <a href="https://www.tse.jus.br/partidos" target="_blank" class="link-card"><div class="link-icon">⚖️</div><div class="link-info"><h4>TSE - Partidos Políticos</h4><p>Estatutos, filiados e prestação de contas dos partidos.</p></div></a>
+                <a href="https://divulgacandcontas.tse.jus.br/" target="_blank" class="link-card"><div class="link-icon">📊</div><div class="link-info"><h4>DivulgaCandContas</h4><p>Bens declarados, histórico de candidaturas e contas eleitorais.</p></div></a>
+                <a href="https://dadosabertos.tse.jus.br/" target="_blank" class="link-card"><div class="link-icon">🗄️</div><div class="link-info"><h4>Dados Abertos do TSE</h4><p>Bases de dados brutas para análises e cruzamentos.</p></div></a>
+                <a href="https://www.camara.leg.br/" target="_blank" class="link-card"><div class="link-icon">🏛️</div><div class="link-info"><h4>Câmara dos Deputados</h4><p>Proposições, discursos, votações e gastos (federais).</p></div></a>
+                <a href="https://www12.senado.leg.br/" target="_blank" class="link-card"><div class="link-icon">🏛️</div><div class="link-info"><h4>Senado Federal</h4><p>Atuação parlamentar, comissões e proposições (federais).</p></div></a>
+                <a href="https://transparencia.gov.br/" target="_blank" class="link-card"><div class="link-icon">💸</div><div class="link-info"><h4>Portal da Transparência</h4><p>Emendas parlamentares, gastos públicos e benefícios.</p></div></a>
+            </div>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('diagnostico')">Avançar para SWOT →</button></div>
+        </div>
+
+        <!-- ABA 3: SWOT -->
+        <div id="diagnostico" class="tab-content">
+            <div class="alerta alerta-info"><strong>Diagnóstico:</strong> Cada item é um elemento vivo — cruzado na FOFA, vinculado aos OKRs e apontado por Projetos.</div>
+            <div style="text-align:right;margin-bottom:15px;">
+                <button class="btn btn-ghost btn-sm" onclick="carregarExemplo()">Carregar Exemplo</button>
+                <button class="btn btn-ghost btn-sm" onclick="limparTudo()" style="color:#dc3545;">Limpar Tudo</button>
+            </div>
+            <div class="swot-grid">
+                <div class="swot-card f"><h4>Forças <span id="count-forcas" class="link-badge orphan">0</span></h4><div id="list-forcas" class="chip-container"></div><div class="add-form"><input type="text" id="input-forcas" placeholder="Nova força..." onkeypress="if(event.key==='Enter')addSwot('forcas')"><button class="btn btn-primary btn-sm" onclick="addSwot('forcas')">+</button></div></div>
+                <div class="swot-card w"><h4>Fraquezas <span id="count-fraquezas" class="link-badge orphan">0</span></h4><div id="list-fraquezas" class="chip-container"></div><div class="add-form"><input type="text" id="input-fraquezas" placeholder="Nova fraqueza..." onkeypress="if(event.key==='Enter')addSwot('fraquezas')"><button class="btn btn-primary btn-sm" onclick="addSwot('fraquezas')">+</button></div></div>
+                <div class="swot-card o"><h4>Oportunidades <span id="count-oportunidades" class="link-badge orphan">0</span></h4><div id="list-oportunidades" class="chip-container"></div><div class="add-form"><input type="text" id="input-oportunidades" placeholder="Nova oportunidade..." onkeypress="if(event.key==='Enter')addSwot('oportunidades')"><button class="btn btn-primary btn-sm" onclick="addSwot('oportunidades')">+</button></div></div>
+                <div class="swot-card a"><h4>Ameaças <span id="count-ameacas" class="link-badge orphan">0</span></h4><div id="list-ameacas" class="chip-container"></div><div class="add-form"><input type="text" id="input-ameacas" placeholder="Nova ameaça..." onkeypress="if(event.key==='Enter')addSwot('ameacas')"><button class="btn btn-primary btn-sm" onclick="addSwot('ameacas')">+</button></div></div>
+            </div>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('fofa')">Avançar para FOFA →</button></div>
+        </div>
+
+        <!-- ABA 4: FOFA -->
+        <div id="fofa" class="tab-content">
+            <div class="alerta alerta-info"><strong>Cruzamento Estratégico:</strong> Combine itens da SWOT para gerar ações concretas.</div>
+            <div class="fofa-grid" id="fofa-grid"></div>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('okrs')">Avançar para OKRs →</button></div>
+        </div>
+
+        <!-- ABA 5: OKRs -->
+        <div id="okrs" class="tab-content">
+            <div class="alerta alerta-info"><strong>OKR:</strong> Objetivo qualitativo + KRs mensuráveis. Suporta indicadores de aumento (📈) e redução (📉).</div>
+            <div style="margin-bottom:15px;">
+                <button class="btn btn-print" onclick="imprimirPlanoEstrategico()">🖨️ Imprimir Plano Estratégico</button>
+            </div>
+            <div id="lista-objetivos"></div>
+            <button class="btn btn-primary" onclick="abrirModalOKR()" style="margin-top:15px;">+ Novo Objetivo</button>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('projetos')">Ver Projetos →</button></div>
+        </div>
+
+        <!-- ABA 6: PROJETOS -->
+        <div id="projetos" class="tab-content">
+            <div class="alerta alerta-info"><strong>Camada Operacional (TAP/5W2H):</strong> O Projeto é independente. Vincular a um KR define automaticamente o Objetivo.</div>
+            <div style="margin-bottom:15px;">
+                <button class="btn btn-primary" onclick="abrirModalProjeto()">+ Novo Projeto (TAP)</button>
+                <button class="btn btn-warning" onclick="abrirProjetoRapido()">+ Projeto Rápido</button>
+            </div>
+            <div id="lista-projetos"></div>
+            <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('checkin')">Avançar para Check-in →</button></div>
+        </div>
+
+        <!-- ABA 7: CHECK-IN -->
+        <div id="checkin" class="tab-content">
+            <div class="alerta alerta-info"><strong>Check-in:</strong> O acompanhamento é o coração da gestão. Todos os check-ins ficam associados ao ciclo ativo.</div>
+            <div class="card" style="background:#f0f4f8;border-left:4px solid #005A9C;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <div><strong style="color:#003366;">Ciclo Ativo:</strong> <span id="checkin-ciclo-display">—</span><div style="font-size:.78em;color:#666;" id="checkin-ciclo-periodo"></div></div>
+                    <button class="btn btn-print btn-sm" onclick="imprimirCheckinAssinatura()">🖨️ Imprimir Check-in para Assinatura</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3 style="margin-top:0;">Registrar Novo Check-in</h3>
+                <div class="form-group"><label>Resultado-Chave (KR)</label><select id="checkin-kr"></select></div>
+                <div class="form-group"><label>Novo Valor Alcançado</label><input type="number" id="checkin-valor" step="any" min="0" placeholder="Ex: 5"></div>
+                <div class="form-group"><label>O que avançou?</label><textarea id="checkin-avancou" placeholder="Ex: Iniciamos contato com 3 bairros..."></textarea></div>
+                <div class="form-group"><label>O que travou?</label><textarea id="checkin-travou" placeholder="Ex: Falta de transporte..."></textarea></div>
+                <div class="form-group"><label>Qual decisão precisa ser tomada?</label><textarea id="checkin-decisao" placeholder="Ex: Solicitar carro à secretaria..."></textarea></div>
+                <button class="btn btn-success" onclick="salvarCheckin()">Registrar Check-in</button>
+            </div>
+            <div class="card"><h3 style="margin-top:0;">Histórico do Ciclo Ativo</h3><div id="historico-checkins"></div></div>
+        </div>
+
+        <!-- ABA 8: PRESTAÇÃO DE CONTAS -->
+        <div id="prestacao" class="tab-content">
+            <div class="alerta alerta-info"><strong>Prestação de Contas:</strong> Visão integrada — Objetivos e KRs (promessas) + Projetos e comprovações (execução).</div>
+            <div style="margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-print" onclick="imprimirPrestacaoConsolidada()">🖨️ Imprimir Relatório Consolidado</button>
+                <select id="filtro-status-prestacao" onchange="renderizarPrestacao()" style="width:auto;padding:8px;">
+                    <option value="todos">Todos os status</option>
+                    <option value="executando">Executando</option>
+                    <option value="concluido">Concluído</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+            <div id="lista-prestacao-objetivos"></div>
+            <div id="lista-prestacao"></div>
+        </div>
+
+        <!-- ABA 9: DASHBOARD -->
+        <div id="dashboard" class="tab-content">
+            <div class="dash-grid">
+                <div class="dash-card"><h3>Progresso Geral</h3><div class="valor" id="dash-geral">0%</div></div>
+                <div class="dash-card"><h3>Objetivos</h3><div class="valor" id="dash-total-obj">0</div></div>
+                <div class="dash-card"><h3>KRs Ativos</h3><div class="valor" id="dash-total-kr">0</div></div>
+                <div class="dash-card"><h3>Projetos</h3><div class="valor" id="dash-total-proj">0</div></div>
+                <div class="dash-card warn" id="dash-orphan-card" style="display:none;"><h3>Itens sem Integração</h3><div class="valor" id="dash-orphan-count">0</div></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-top:0;">Progresso por Objetivo</h3>
+                <div class="chart-container"><canvas id="grafico-okr"></canvas></div>
+                <div id="grafico-fallback" class="chart-fallback" style="display:none;"></div>
+            </div>
+            <div id="orphan-area"></div>
+        </div>
+
+        <div class="rodape">
+            <strong>Painel de OKRs v3.6.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local<br>
+            Diretrizes → Fontes → SWOT → FOFA → OKR → Projeto (TAP) → KR → Check-in → Prestação<br>
+            Curso de Assessoria Parlamentar 2027 | Natan Oliveira &amp; Equipe
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAÇÃO DA API ---
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxn4XrhnCRPiRIyC3-B5i7jbVf_XXI4Y3j5unzg9l7bwdi-pE5Vy7NNMJxKY53Tyu1Trw/exec';
+        const API_TOKEN = 'CURSO_ASSESSORIA_2027_TOKEN_SEGURO';
+
+        // --- ESTADO GLOBAL ---
+        let diretrizes = { missao: '', visao: '', valores: '', lema: '' };
+        let fontes = [];
+        let swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
+        let fofa = []; let dadosOKR = []; let projetos = []; let historicoCheckins = []; let nextId = 1;
+        const VERSION = '3.6.0';
+        let selFOFA = { g1: [], g2: [], tipo: 'FO' }; let selOKR = { swot: [], fofa: [] };
+        let krObjIdAtual = null; let projetoPrestacaoAtual = null;
+        let ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
+        const grupos = { forcas: { label: 'Forças', letra: 'F' }, fraquezas: { label: 'Fraquezas', letra: 'W' }, oportunidades: { label: 'Oportunidades', letra: 'O' }, ameacas: { label: 'Ameaças', letra: 'A' } };
+        const fofaConfig = { 'FO': { g1: 'forcas', g2: 'oportunidades', titulo: 'FO — Alavancagem', desc: 'Usar forças para aproveitar oportunidades.' }, 'FA': { g1: 'forcas', g2: 'ameacas', titulo: 'FA — Defesa', desc: 'Usar forças para mitigar ameaças.' }, 'WO': { g1: 'fraquezas', g2: 'oportunidades', titulo: 'WO — Melhoria', desc: 'Corrigir fraquezas aproveitando oportunidades.' }, 'WA': { g1: 'fraquezas', g2: 'ameacas', titulo: 'WA — Sobrevivência', desc: 'Minimizar fraquezas e evitar ameaças.' } };
+
+        // --- LÓGICA DE LOGIN ---
+        document.addEventListener('DOMContentLoaded', function() {
+            let userEmail = localStorage.getItem('loggedUserEmail');
+            if (!userEmail) {
+                userEmail = prompt("Bem-vindo(a) ao Painel de OKRs!\n\nPor favor, digite seu e-mail para acessar e salvar seus dados na planilha:");
+                if (userEmail && userEmail.includes('@')) {
+                    localStorage.setItem('loggedUserEmail', userEmail);
+                    document.getElementById('user-display').textContent = '👤 ' + userEmail;
+                } else {
+                    alert("E-mail inválido. Recarregue a página e tente novamente.");
+                    document.getElementById('user-display').textContent = '⚠️ Usuário não identificado';
+                }
+            } else {
+                document.getElementById('user-display').textContent = '👤 ' + userEmail;
+            }
+        });
+
+        // --- FUNÇÕES DE SALVAMENTO E CARREGAMENTO ---
+        function mostrarStatus(mensagem, tipo = 'success') {
+            const el = document.getElementById('status-salvamento');
+            el.textContent = mensagem;
+            el.className = 'status-' + tipo;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+
+        async function salvarDadosNoSheets(tipoDeDado, payload) {
+            const userEmail = localStorage.getItem('loggedUserEmail');
+            if (!userEmail) return;
+            const formData = new URLSearchParams();
+            formData.append('token', API_TOKEN);
+            formData.append('userEmail', userEmail);
+            formData.append('dataType', tipoDeDado);
+            formData.append('payload', JSON.stringify(payload));
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    mostrarStatus('✅ Dados salvos na nuvem!', 'success');
+                } else {
+                    mostrarStatus('❌ Erro: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erro de rede:', error);
+                mostrarStatus('❌ Erro de conexão ao salvar.', 'error');
+            }
+        }
+
+        async function carregarDadosDoSheets(silencioso = false) {
+            const userEmail = localStorage.getItem('loggedUserEmail');
+            if (!userEmail) return;
+
+            const formData = new URLSearchParams();
+            formData.append('token', API_TOKEN);
+            formData.append('userEmail', userEmail);
+            formData.append('action', 'load');
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+                
+                if (result.status === 'success' && result.data) {
+                    if (result.data.diretrizes) diretrizes = result.data.diretrizes;
+                    if (result.data.fontes) fontes = result.data.fontes;
+                    if (result.data.swot) swot = result.data.swot;
+                    if (result.data.fofa) fofa = result.data.fofa;
+                    if (result.data.okrs) dadosOKR = result.data.okrs;
+                    if (result.data.projetos) projetos = result.data.projetos;
+                    if (result.data.checkins) historicoCheckins = result.data.checkins;
+
+                    recalcularNextId();
+                    atualizarInterfaceCompleta();
+                    if(!silencioso) mostrarStatus('☁️ Dados sincronizados da nuvem!', 'success');
+                } else if(!silencioso) {
+                    mostrarStatus('Nenhum dado encontrado na nuvem.', 'info');
+                }
+            } catch (error) {
+                console.warn('Aviso: Não foi possível baixar os dados da nuvem.', error);
+                if(!silencioso) mostrarStatus('❌ Erro ao sincronizar dados.', 'error');
+            }
+        }
+
+        function confirmarSincronizacao() {
+            if(confirm("Atenção: Isso irá baixar os dados mais recentes salvos na planilha e substituirá o que está na tela. Deseja continuar?")) {
+                carregarDadosDoSheets();
+            }
+        }
+
+        // NOVO: FUNÇÕES DE EXPORTAR E IMPORTAR
+        function exportarDados() {
+            const dadosParaExportar = {
+                _meta: { versao: VERSION, dataExportacao: new Date().toISOString(), email: localStorage.getItem('loggedUserEmail') },
+                diretrizes: diretrizes,
+                fontes: fontes,
+                swot: swot,
+                fofa: fofa,
+                okrs: dadosOKR,
+                projetos: projetos,
+                checkins: historicoCheckins,
+                ciclo: ciclo,
+                nextId: nextId
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dadosParaExportar, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            const nomeArquivo = 'backup_okr_' + (localStorage.getItem('loggedUserEmail') || 'aluno').replace(/[@.]/g, '_') + '.json';
+            downloadAnchorNode.setAttribute("download", nomeArquivo);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            mostrarStatus('💾 Backup exportado com sucesso!', 'success');
+        }
+
+        function importarDados(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if (!dados.diretrizes || !dados.swot || !dados.okrs) throw new Error("Arquivo de backup inválido.");
+                    
+                    if(!confirm("Atenção: Isso substituirá os dados atuais da tela pelos dados do arquivo. Deseja continuar?")) return;
+
+                    diretrizes = dados.diretrizes || { missao: '', visao: '', valores: '', lema: '' };
+                    fontes = dados.fontes || [];
+                    swot = dados.swot || { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
+                    fofa = dados.fofa || [];
+                    dadosOKR = dados.okrs || [];
+                    projetos = dados.projetos || [];
+                    historicoCheckins = dados.checkins || [];
+                    ciclo = dados.ciclo || { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
+                    nextId = dados.nextId || 1;
+
+                    recalcularNextId();
+                    atualizarInterfaceCompleta();
+                    salvarEstado(); // Salva localmente e envia para a nuvem para sincronizar
+                    mostrarStatus('📂 Backup importado e sincronizado!', 'success');
+                } catch (error) {
+                    alert("Erro ao ler o arquivo: " + error.message);
+                    mostrarStatus('❌ Erro ao importar backup.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Limpa o input
+        }
+
+        function recalcularNextId() {
+            let maxId = 0;
+            Object.keys(swot).forEach(k => swot[k].forEach(i => { if(i.id > maxId) maxId = i.id; }));
+            fofa.forEach(i => { if(i.id > maxId) maxId = i.id; });
+            dadosOKR.forEach(o => {
+                if(o.id > maxId) maxId = o.id;
+                o.krs.forEach(kr => { if(kr.id > maxId) maxId = kr.id; });
+            });
+            projetos.forEach(p => { if(p.id > maxId) maxId = p.id; });
+            fontes.forEach(f => { if(f.id > maxId) maxId = f.id; });
+            nextId = maxId + 1;
+        }
+
+        function salvarEstado() {
+            try {
+                localStorage.setItem('okr_v36_diretrizes', JSON.stringify(diretrizes));
+                localStorage.setItem('okr_v36_fontes', JSON.stringify(fontes));
+                localStorage.setItem('okr_v36_swot', JSON.stringify(swot));
+                localStorage.setItem('okr_v36_fofa', JSON.stringify(fofa));
+                localStorage.setItem('okr_v36_okr', JSON.stringify(dadosOKR));
+                localStorage.setItem('okr_v36_projetos', JSON.stringify(projetos));
+                localStorage.setItem('okr_v36_checkins', JSON.stringify(historicoCheckins));
+                localStorage.setItem('okr_v36_nextid', nextId);
+                localStorage.setItem('okr_v36_ciclo', JSON.stringify(ciclo));
+                
+                const el = document.getElementById('ultima-atualizacao');
+                if (el) el.textContent = new Date().toLocaleString('pt-BR');
+                atualizarDisplayCiclo();
+
+                // Envia para o Google Sheets
+                salvarDadosNoSheets('diretrizes', diretrizes);
+                salvarDadosNoSheets('fontes', fontes);
+                salvarDadosNoSheets('swot', swot);
+                salvarDadosNoSheets('fofa', fofa);
+                salvarDadosNoSheets('okrs', dadosOKR);
+                salvarDadosNoSheets('projetos', projetos);
+                salvarDadosNoSheets('checkins', historicoCheckins);
+
+            } catch (e) {
+                console.warn('Erro ao salvar localmente:', e);
+            }
+        }
+
+        function carregarEstado() {
+            try {
+                const dir = localStorage.getItem('okr_v36_diretrizes'); if (dir) diretrizes = JSON.parse(dir);
+                const fnt = localStorage.getItem('okr_v36_fontes'); if (fnt) fontes = JSON.parse(fnt);
+                const s = localStorage.getItem('okr_v36_swot'); if (s) swot = JSON.parse(s);
+                const f = localStorage.getItem('okr_v36_fofa'); if (f) fofa = JSON.parse(f);
+                const d = localStorage.getItem('okr_v36_okr'); if (d) dadosOKR = JSON.parse(d);
+                const p = localStorage.getItem('okr_v36_projetos'); if (p) projetos = JSON.parse(p);
+                const c = localStorage.getItem('okr_v36_checkins'); if (c) historicoCheckins = JSON.parse(c);
+                const n = localStorage.getItem('okr_v36_nextid'); if (n) nextId = parseInt(n);
+                const ci = localStorage.getItem('okr_v36_ciclo'); if (ci) ciclo = JSON.parse(ci);
+                const el = document.getElementById('ultima-atualizacao');
+                if (el) el.textContent = new Date().toLocaleString('pt-BR');
+                atualizarDisplayCiclo();
+            } catch (e) {
+                console.warn('Erro ao carregar:', e);
+            }
+        }
+
+        function atualizarInterfaceCompleta() {
+            document.getElementById('dir-missao').value = diretrizes.missao || '';
+            document.getElementById('dir-visao').value = diretrizes.visao || '';
+            document.getElementById('dir-valores').value = diretrizes.valores || '';
+            document.getElementById('dir-lema').value = diretrizes.lema || '';
+            renderizarFontes();
+            renderizarSWOT();
+            renderizarFOFA();
+            renderizarOKRs();
+            renderizarProjetos();
+            atualizarSelectCheckin();
+            renderizarHistorico();
+            renderizarPrestacao();
+            atualizarDashboard();
+            atualizarDisplayCiclo();
+        }
+
+        function novoId() { return nextId++; }
+
+        // --- DEMAIS FUNÇÕES (Mantidas da versão anterior) ---
+        function salvarDiretrizes() {
+            diretrizes.missao = document.getElementById('dir-missao').value.trim();
+            diretrizes.visao = document.getElementById('dir-visao').value.trim();
+            diretrizes.valores = document.getElementById('dir-valores').value.trim();
+            diretrizes.lema = document.getElementById('dir-lema').value.trim();
+            salvarEstado();
+            alert('Diretrizes salvas com sucesso!');
+        }
+
+        function salvarFonte() {
+            const nome = document.getElementById('fonte-nome').value.trim();
+            const partido = document.getElementById('fonte-partido').value.trim();
+            const link = document.getElementById('fonte-link').value.trim();
+            if (!nome || !link) { alert('Nome e Link são obrigatórios.'); return; }
+            fontes.push({ id: novoId(), nome, partido, link });
+            document.getElementById('fonte-nome').value = '';
+            document.getElementById('fonte-partido').value = '';
+            document.getElementById('fonte-link').value = '';
+            salvarEstado();
+            renderizarFontes();
+        }
+        function removeFonte(id) {
+            if (!confirm('Remover este link?')) return;
+            fontes = fontes.filter(f => f.id !== id);
+            salvarEstado();
+            renderizarFontes();
+        }
+        function renderizarFontes() {
+            const c = document.getElementById('lista-fontes');
+            if (!c) return;
+            if (fontes.length === 0) { c.innerHTML = '<em style="font-size:.85em;color:#999;">Nenhum link salvo ainda.</em>'; return; }
+            c.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.85em;"><thead><tr style="background:#eef4fa;color:#003366;"><th style="padding:8px;border:1px solid #ddd;text-align:left;">Político</th><th style="padding:8px;border:1px solid #ddd;text-align:left;">Partido</th><th style="padding:8px;border:1px solid #ddd;text-align:left;">Link</th><th style="padding:8px;border:1px solid #ddd;text-align:center;">Ação</th></tr></thead><tbody>';
+            fontes.forEach(f => {
+                c.innerHTML += `<tr><td style="padding:8px;border:1px solid #ddd;"><strong>${f.nome}</strong></td><td style="padding:8px;border:1px solid #ddd;">${f.partido || '—'}</td><td style="padding:8px;border:1px solid #ddd;"><a href="${f.link}" target="_blank" style="color:#005A9C;text-decoration:none;">Acessar Link ↗</a></td><td style="padding:8px;border:1px solid #ddd;text-align:center;"><button class="btn btn-danger btn-sm" onclick="removeFonte(${f.id})">×</button></td></tr>`;
+            });
+            c.innerHTML += '</tbody></table>';
+        }
+
+        function atualizarDisplayCiclo() {
+            const display = document.getElementById('ciclo-display');
+            const checkinDisplay = document.getElementById('checkin-ciclo-display');
+            const checkinPeriodo = document.getElementById('checkin-ciclo-periodo');
+            const nome = ciclo.nome || '(não configurado)';
+            if (display) display.textContent = nome;
+            if (checkinDisplay) checkinDisplay.textContent = nome;
+            if (checkinPeriodo) {
+                if (ciclo.inicio && ciclo.fim) { checkinPeriodo.textContent = `De ${formatarData(ciclo.inicio)} até ${formatarData(ciclo.fim)}`; }
+                else { checkinPeriodo.textContent = 'Configure as datas do ciclo no botão do cabeçalho.'; }
+            }
+        }
+        function formatarData(iso) { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; }
+        function abrirModalCiclo() {
+            document.getElementById('ciclo-nome').value = ciclo.nome || '';
+            document.getElementById('ciclo-inicio').value = ciclo.inicio || '';
+            document.getElementById('ciclo-fim').value = ciclo.fim || '';
+            document.getElementById('ciclo-ano').value = ciclo.ano || '';
+            document.getElementById('modal-ciclo').classList.add('show');
+        }
+        function salvarCiclo() {
+            const nome = document.getElementById('ciclo-nome').value.trim();
+            const inicio = document.getElementById('ciclo-inicio').value;
+            const fim = document.getElementById('ciclo-fim').value;
+            const ano = parseInt(document.getElementById('ciclo-ano').value) || new Date().getFullYear();
+            if (!nome) { alert('Nome do ciclo é obrigatório.'); return; }
+            if (!inicio || !fim) { alert('Datas de início e fim são obrigatórias.'); return; }
+            if (new Date(inicio) > new Date(fim)) { alert('Data de início deve ser anterior à data de fim.'); return; }
+            ciclo = { nome, inicio, fim, ano };
+            salvarEstado(); fecharModal('modal-ciclo'); renderizarHistorico(); atualizarDisplayCiclo();
+        }
+
+        function mudarAba(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const tab = document.querySelector(`.tab[onclick="mudarAba('${id}')"]`);
+            if (tab) tab.classList.add('active');
+            document.getElementById(id).classList.add('active');
+            if (id === 'fontes') renderizarFontes();
+            if (id === 'okrs') renderizarOKRs();
+            if (id === 'fofa') renderizarFOFA();
+            if (id === 'projetos') renderizarProjetos();
+            if (id === 'checkin') { atualizarSelectCheckin(); renderizarHistorico(); }
+            if (id === 'prestacao') renderizarPrestacao();
+            if (id === 'dashboard') setTimeout(atualizarDashboard, 50);
+            if (id === 'diagnostico') renderizarSWOT();
+        }
+
+        function addSwot(grupo) {
+            const input = document.getElementById('input-' + grupo);
+            const texto = input.value.trim();
+            if (!texto) return;
+            swot[grupo].push({ id: novoId(), texto });
+            input.value = '';
+            salvarEstado(); renderizarSWOT();
+        }
+        function removeSwot(grupo, id) {
+            if (!confirm('Remover este item? Ele será removido dos cruzamentos e vínculos.')) return;
+            swot[grupo] = swot[grupo].filter(i => i.id != id);
+            fofa = fofa.filter(f => !f.items.includes(id));
+            dadosOKR.forEach(o => o.swot = (o.swot || []).filter(sid => sid != id));
+            projetos.forEach(p => p.swot = (p.swot || []).filter(sid => sid != id));
+            salvarEstado(); renderizarSWOT(); renderizarFOFA(); renderizarOKRs(); renderizarProjetos();
+        }
+        function isSwotAddressed(swotId) {
+            if (dadosOKR.some(o => (o.swot || []).includes(swotId))) return true;
+            if (projetos.some(p => (p.swot || []).includes(swotId))) return true;
+            const fofaComItem = fofa.filter(f => f.items.includes(swotId));
+            return fofaComItem.some(f => dadosOKR.some(o => (o.fofa || []).includes(f.id)) || projetos.some(p => (p.fofa || []).includes(f.id)));
+        }
+        function renderizarSWOT() {
+            Object.keys(grupos).forEach(grupo => {
+                const container = document.getElementById('list-' + grupo);
+                const countEl = document.getElementById('count-' + grupo);
+                if (!container) return;
+                container.innerHTML = '';
+                let vinculados = 0;
+                swot[grupo].forEach(item => {
+                    const addressed = isSwotAddressed(item.id);
+                    if (addressed) vinculados++;
+                    const chip = document.createElement('div');
+                    chip.className = 'chip ' + grupos[grupo].letra.toLowerCase();
+                    chip.innerHTML = `<span>${grupos[grupo].letra}${item.id}: ${item.texto}</span><span class="link-badge ${addressed ? 'linked' : 'orphan'}">${addressed ? '●' : '○'}</span><button class="chip-remove" onclick="event.stopPropagation(); removeSwot('${grupo}', ${item.id})" title="Remover">×</button>`;
+                    container.appendChild(chip);
+                });
+                const total = swot[grupo].length;
+                countEl.className = 'link-badge ' + (total === 0 ? 'orphan' : (vinculados === total ? 'linked' : 'orphan'));
+                countEl.textContent = `${vinculados}/${total}`;
+            });
+        }
+
+        function abrirModalFOFA(tipo) {
+            selFOFA = { g1: [], g2: [], tipo: tipo || 'FO' };
+            const sel = document.getElementById('fofa-tipo'); if (sel) sel.value = selFOFA.tipo;
+            const est = document.getElementById('fofa-estrategia'); if (est) est.value = '';
+            renderizarModalFOFA(); document.getElementById('modal-fofa').classList.add('show');
+        }
+        function renderizarModalFOFA() {
+            const tipoEl = document.getElementById('fofa-tipo'); if (!tipoEl) return;
+            const tipo = tipoEl.value; selFOFA.tipo = tipo;
+            const cfg = fofaConfig[tipo];
+            document.getElementById('fofa-label-g1').textContent = 'Selecione: ' + grupos[cfg.g1].label;
+            document.getElementById('fofa-label-g2').textContent = 'Selecione: ' + grupos[cfg.g2].label;
+            renderizarChipsSelecao('fofa-g1', cfg.g1, 'g1');
+            renderizarChipsSelecao('fofa-g2', cfg.g2, 'g2');
+        }
+        function renderizarChipsSelecao(containerId, grupoKey, selKey) {
+            const container = document.getElementById(containerId); if (!container) return;
+            container.innerHTML = '';
+            if (swot[grupoKey].length === 0) { container.innerHTML = '<em style="font-size:.85em;color:#999;">Nenhum item cadastrado.</em>'; return; }
+            swot[grupoKey].forEach(item => {
+                const letra = grupos[grupoKey].letra.toLowerCase();
+                const chip = document.createElement('div');
+                chip.className = 'chip ' + letra;
+                if (selFOFA[selKey].includes(item.id)) chip.classList.add('selected');
+                chip.innerHTML = `${grupos[grupoKey].letra}${item.id}: ${item.texto}`;
+                chip.onclick = () => {
+                    const idx = selFOFA[selKey].indexOf(item.id);
+                    if (idx >= 0) selFOFA[selKey].splice(idx, 1); else selFOFA[selKey].push(item.id);
+                    chip.classList.toggle('selected');
+                };
+                container.appendChild(chip);
+            });
+        }
+        function salvarFOFA() {
+            if (selFOFA.g1.length === 0 || selFOFA.g2.length === 0) { alert('Selecione pelo menos um item de cada grupo.'); return; }
+            const est = document.getElementById('fofa-estrategia').value.trim();
+            if (!est) { alert('Descreva a ação estratégica.'); return; }
+            fofa.push({ id: novoId(), tipo: selFOFA.tipo, items: [...selFOFA.g1, ...selFOFA.g2], estrategia: est });
+            salvarEstado(); fecharModal('modal-fofa'); renderizarFOFA(); renderizarSWOT();
+        }
+        function removeFOFA(id) {
+            if (!confirm('Remover esta estratégia FOFA?')) return;
+            fofa = fofa.filter(f => f.id !== id);
+            dadosOKR.forEach(o => o.fofa = (o.fofa || []).filter(fid => fid !== id));
+            projetos.forEach(p => p.fofa = (p.fofa || []).filter(fid => fid !== id));
+            salvarEstado(); renderizarFOFA(); renderizarSWOT(); renderizarOKRs(); renderizarProjetos();
+        }
+        function renderizarFOFA() {
+            const grid = document.getElementById('fofa-grid'); if (!grid) return;
+            grid.innerHTML = '';
+            ['FO', 'FA', 'WO', 'WA'].forEach(tipo => {
+                const cfg = fofaConfig[tipo];
+                const items = fofa.filter(f => f.tipo === tipo);
+                const vinculadas = items.filter(f => dadosOKR.some(o => (o.fofa || []).includes(f.id)) || projetos.some(p => (p.fofa || []).includes(f.id))).length;
+                const quad = document.createElement('div');
+                quad.className = 'fofa-quadrant ' + tipo.toLowerCase();
+                quad.innerHTML = `<h4>${cfg.titulo} <span class="link-badge ${items.length > 0 && vinculadas === items.length ? 'linked' : 'orphan'}">${vinculadas}/${items.length}</span></h4><div class="fofa-desc">${cfg.desc}</div><div id="fofa-list-${tipo}"></div><button class="btn btn-primary btn-sm" onclick="abrirModalFOFA('${tipo}')" style="margin-top:8px;width:100%;">+ Nova Estratégia ${tipo}</button>`;
+                grid.appendChild(quad);
+                const listContainer = quad.querySelector(`#fofa-list-${tipo}`);
+                if (items.length === 0) { listContainer.innerHTML = '<em style="font-size:.8em;color:#999;">Nenhuma estratégia.</em>'; }
+                else {
+                    items.forEach(f => {
+                        const vinculada = dadosOKR.some(o => (o.fofa || []).includes(f.id)) || projetos.some(p => (p.fofa || []).includes(f.id));
+                        const itemsTexto = f.items.map(id => { for (const g in swot) { const found = swot[g].find(i => i.id === id); if (found) return `${grupos[g].letra}${id}`; } return id; }).join(', ');
+                        const entry = document.createElement('div');
+                        entry.className = 'fofa-entry';
+                        entry.innerHTML = `<div class="fofa-items"><strong>${itemsTexto}</strong><span class="link-badge ${vinculada ? 'linked' : 'orphan'}">${vinculada ? '●' : '○'}</span></div><div class="fofa-text">${f.estrategia}</div><div class="fofa-actions"><button class="btn btn-danger btn-sm" onclick="removeFOFA(${f.id})">Remover</button></div>`;
+                        listContainer.appendChild(entry);
+                    });
+                }
+            });
+        }
+
+        function abrirModalOKR() {
+            selOKR = { swot: [], fofa: [] };
+            document.getElementById('okr-texto').value = '';
+            renderizarChipsOKR();
+            document.getElementById('modal-okr').classList.add('show');
+        }
+        function renderizarChipsOKR() {
+            const contSWOT = document.getElementById('okr-chips-swot'); contSWOT.innerHTML = '';
+            let temSWOT = false;
+            Object.keys(grupos).forEach(grupoKey => {
+                swot[grupoKey].forEach(item => {
+                    temSWOT = true;
+                    const chip = document.createElement('div');
+                    chip.className = 'chip ' + grupos[grupoKey].letra.toLowerCase();
+                    if (selOKR.swot.includes(item.id)) chip.classList.add('selected');
+                    chip.innerHTML = `${grupos[grupoKey].letra}${item.id}: ${item.texto}`;
+                    chip.onclick = () => {
+                        const idx = selOKR.swot.indexOf(item.id);
+                        if (idx >= 0) selOKR.swot.splice(idx, 1); else selOKR.swot.push(item.id);
+                        chip.classList.toggle('selected');
+                    };
+                    contSWOT.appendChild(chip);
+                });
+            });
+            if (!temSWOT) contSWOT.innerHTML = '<em style="font-size:.85em;color:#999;">Nenhum item SWOT.</em>';
+            const contFOFA = document.getElementById('okr-chips-fofa'); contFOFA.innerHTML = '';
+            if (fofa.length === 0) { contFOFA.innerHTML = '<em style="font-size:.85em;color:#999;">Nenhuma estratégia FOFA.</em>'; }
+            else {
+                fofa.forEach(f => {
+                    const chip = document.createElement('div');
+                    chip.className = 'chip fofa';
+                    if (selOKR.fofa.includes(f.id)) chip.classList.add('selected');
+                    chip.innerHTML = `${f.tipo}${f.id}: ${f.estrategia.substring(0, 40)}${f.estrategia.length > 40 ? '...' : ''}`;
+                    chip.onclick = () => {
+                        const idx = selOKR.fofa.indexOf(f.id);
+                        if (idx >= 0) selOKR.fofa.splice(idx, 1); else selOKR.fofa.push(f.id);
+                        chip.classList.toggle('selected');
+                    };
+                    contFOFA.appendChild(chip);
+                });
+            }
+        }
+        function salvarObjetivo() {
+            const texto = document.getElementById('okr-texto').value.trim();
+            if (!texto) { alert('Digite o objetivo.'); return; }
+            if (selOKR.swot.length === 0 && selOKR.fofa.length === 0) {
+                if (!confirm('Este objetivo não está vinculado a nenhum item SWOT ou FOFA. Deseja continuar?')) return;
+            }
+            dadosOKR.push({ id: novoId(), objetivo: texto, swot: [...selOKR.swot], fofa: [...selOKR.fofa], krs: [] });
+            salvarEstado(); fecharModal('modal-okr'); renderizarOKRs(); renderizarSWOT(); renderizarFOFA();
+        }
+        function removeObjetivo(id) {
+            if (!confirm('Remover este objetivo, seus KRs e desvincular projetos?')) return;
+            dadosOKR = dadosOKR.filter(o => o.id !== id);
+            projetos.forEach(p => { if (p.objetivoId === id) p.objetivoId = null; });
+            salvarEstado(); renderizarOKRs(); renderizarSWOT(); renderizarFOFA(); renderizarProjetos();
+        }
+
+        function abrirModalKR(objId) {
+            krObjIdAtual = objId;
+            document.getElementById('kr-descricao').value = '';
+            document.getElementById('kr-meta').value = '';
+            document.getElementById('kr-atual').value = '';
+            document.getElementById('kr-unidade').value = '';
+            document.getElementById('kr-tipo').value = 'aumentar';
+            document.getElementById('kr-valor-inicial').value = '';
+            toggleKrTipo();
+            const sel = document.getElementById('kr-projeto');
+            sel.innerHTML = '<option value="">— Nenhum (o gestor do projeto pode vincular depois) —</option>';
+            projetos.forEach(p => { sel.innerHTML += `<option value="${p.id}">${p.titulo}</option>`; });
+            document.getElementById('modal-kr').classList.add('show');
+        }
+        function toggleKrTipo() {
+            const tipo = document.getElementById('kr-tipo').value;
+            const grupo = document.getElementById('kr-valor-inicial-group');
+            if (grupo) grupo.style.display = tipo === 'reduzir' ? '' : 'none';
+        }
+        function salvarKR() {
+            const desc = document.getElementById('kr-descricao').value.trim();
+            const tipo = document.getElementById('kr-tipo').value;
+            const meta = parseFloat(document.getElementById('kr-meta').value);
+            const atual = parseFloat(document.getElementById('kr-atual').value);
+            const valorInicialRaw = document.getElementById('kr-valor-inicial').value;
+            const valorInicial = valorInicialRaw !== '' ? parseFloat(valorInicialRaw) : null;
+            const unidade = document.getElementById('kr-unidade').value.trim();
+            const projetoId = document.getElementById('kr-projeto').value ? parseInt(document.getElementById('kr-projeto').value) : null;
+            if (!desc) { alert('Descrição obrigatória.'); return; }
+            if (isNaN(meta) || meta < 0) { alert('Meta deve ser um número ≥ 0.'); return; }
+            if (isNaN(atual) || atual < 0) { alert('Valor atual deve ser um número ≥ 0.'); return; }
+            if (tipo === 'reduzir') {
+                if (valorInicial === null || isNaN(valorInicial) || valorInicial < 0) { alert('Informe o Valor Inicial (de onde se parte).'); return; }
+                if (valorInicial <= meta) { alert('Para indicador de redução, o Valor Inicial deve ser MAIOR que a Meta.'); return; }
+                if (atual > valorInicial) { alert('Valor Atual não pode ser maior que o Valor Inicial em indicador de redução.'); return; }
+            }
+            const obj = dadosOKR.find(o => o.id === krObjIdAtual);
+            if (obj) {
+                const newKrId = novoId();
+                const novoKr = { id: newKrId, descricao: desc, tipo, meta, atual, unidade: unidade || 'un', projetoId };
+                if (tipo === 'reduzir') novoKr.valorInicial = valorInicial;
+                obj.krs.push(novoKr);
+                if (projetoId) { const proj = projetos.find(p => p.id === projetoId); if (proj) proj.krId = newKrId; }
+                salvarEstado(); renderizarOKRs(); fecharModal('modal-kr');
+            }
+        }
+        function removeKR(objId, krId) {
+            if (!confirm('Remover este KR?')) return;
+            const obj = dadosOKR.find(o => o.id === objId);
+            if (obj) {
+                obj.krs = obj.krs.filter(k => k.id !== krId);
+                projetos.forEach(p => { if (p.krId === krId) p.krId = null; });
+                salvarEstado(); renderizarOKRs(); renderizarProjetos();
+            }
+        }
+
+        function calcularProgresso(atualOrKr, meta) {
+            if (typeof atualOrKr === 'number') { if (meta === 0) return 0; return Math.min(100, Math.round((atualOrKr / meta) * 100)); }
+            const kr = atualOrKr;
+            const tipo = kr.tipo || 'aumentar';
+            if (tipo === 'reduzir') {
+                const inicial = (kr.valorInicial !== undefined && kr.valorInicial !== null) ? kr.valorInicial : 0;
+                if (inicial === kr.meta) return kr.atual <= kr.meta ? 100 : 0;
+                const p = ((inicial - kr.atual) / (inicial - kr.meta)) * 100;
+                return Math.max(0, Math.min(100, Math.round(p)));
+            } else {
+                if (kr.meta === 0) return 0;
+                return Math.min(100, Math.round((kr.atual / kr.meta) * 100));
+            }
+        }
+        function getSwotItemInfo(id) {
+            for (const g in swot) { const found = swot[g].find(i => i.id === id); if (found) return { grupo: g, letra: grupos[g].letra, texto: found.texto, id }; }
+            return null;
+        }
+        function getFofaChipHTML(id) {
+            const f = fofa.find(x => x.id === id); if (!f) return '';
+            return `<span class="chip fofa" style="font-size:.7em;padding:2px 8px;">${f.tipo}${id}: ${f.estrategia.substring(0, 30)}${f.estrategia.length > 30 ? '...' : ''}</span>`;
+        }
+        function renderizarOKRs() {
+            const container = document.getElementById('lista-objetivos'); if (!container) return;
+            container.innerHTML = '';
+            if (dadosOKR.length === 0) { container.innerHTML = '<div class="alerta alerta-warn">Nenhum objetivo cadastrado. Clique em "+ Novo Objetivo".</div>'; return; }
+            dadosOKR.forEach((obj, index) => {
+                let krSHTML = '';
+                if (obj.krs.length === 0) { krSHTML = '<em style="font-size:.85em;color:#999;">Nenhum KR cadastrado.</em>'; }
+                else {
+                    obj.krs.forEach(kr => {
+                        const prog = calcularProgresso(kr);
+                        const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red');
+                        const projetoDoKr = projetos.find(p => p.krId === kr.id) || (kr.projetoId ? projetos.find(p => p.id === kr.projetoId) : null);
+                        const projTag = projetoDoKr ? `<div style="font-size:.72em;margin-top:4px;"><span class="chip proj-ok" style="font-size:.9em;padding:1px 8px;">✓ Entregue por: ${projetoDoKr.titulo}</span></div>` : `<div style="font-size:.72em;margin-top:4px;"><span class="chip proj-warn" style="font-size:.9em;padding:1px 8px;">⚠ Sem projeto vinculado</span></div>`;
+                        krSHTML += `<div style="background:#fff;border:1px solid #eee;padding:10px;margin-bottom:8px;border-radius:5px;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;"><strong style="font-size:.88em;">${kr.descricao}</strong><div><span style="font-size:.78em;color:#666;">${kr.tipo === 'reduzir' ? `🔻 ${kr.valorInicial} → ${kr.meta} (atual: ${kr.atual})` : `📈 ${kr.atual} / ${kr.meta}`} ${kr.unidade}</span><button class="btn btn-danger btn-sm" onclick="removeKR(${obj.id}, ${kr.id})" style="margin-left:8px;">×</button></div></div><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div>${projTag}</div>`;
+                    });
+                }
+                let swotBlock = '';
+                if ((obj.swot || []).length > 0) {
+                    const items = obj.swot.map(id => { const info = getSwotItemInfo(id); if (!info) return ''; return `<div class="swot-item"><span class="letra ${info.letra.toLowerCase()}">${info.letra}${info.id}</span><span>${info.texto}</span></div>`; }).filter(Boolean).join('');
+                    swotBlock = `<div class="swot-block"><div class="swot-block-title">📊 Diagnóstico SWOT endereçado por este objetivo:</div><div class="swot-list">${items}</div></div>`;
+                }
+                const fofaChips = (obj.fofa || []).map(getFofaChipHTML).join('');
+                const semVinculo = (obj.swot || []).length === 0 && (obj.fofa || []).length === 0;
+                container.innerHTML += `<div class="card"><div class="card-header"><h3>Objetivo ${index + 1}: ${obj.objetivo}</h3><button class="btn btn-danger btn-sm" onclick="removeObjetivo(${obj.id})">Remover</button></div>${semVinculo ? '<div class="alerta alerta-warn" style="padding:7px 12px;font-size:.8em;margin:6px 0;">Sem vínculo com SWOT/FOFA.</div>' : ''}${swotBlock}${fofaChips ? `<div style="margin-bottom:8px;"><strong style="font-size:.78em;color:#666;">Estratégias FOFA:</strong> ${fofaChips}</div>` : ''}${krSHTML}<button class="btn btn-primary btn-sm" onclick="abrirModalKR(${obj.id})" style="margin-top:8px;">+ Adicionar KR</button></div>`;
+            });
+        }
+
+        function abrirModalProjeto() {
+            ['proj-justificativa', 'proj-titulo', 'proj-obj-geral', 'proj-publico', 'proj-responsavel', 'proj-entregas', 'proj-indicadores', 'proj-inicio', 'proj-fim', 'proj-custo', 'proj-riscos', 'proj-premissas', 'proj-restricoes', 'proj-onde'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const selKr = document.getElementById('proj-kr');
+            selKr.innerHTML = '<option value="">— Nenhum (projeto independente) —</option>';
+            dadosOKR.forEach(o => { o.krs.forEach(kr => { selKr.innerHTML += `<option value="${kr.id}">${kr.descricao} (${kr.atual}/${kr.meta})</option>`; }); });
+            const infoObj = document.getElementById('proj-objetivo-info'); if (infoObj) infoObj.innerHTML = '<em>Projeto independente — sem vínculo com KR/Objetivo.</em>';
+            document.getElementById('modal-projeto').classList.add('show');
+        }
+        function atualizarObjetivoDoProjeto() {
+            const sel = document.getElementById('proj-kr'); const info = document.getElementById('proj-objetivo-info');
+            if (!sel || !info) return;
+            const krId = sel.value ? parseInt(sel.value) : null;
+            if (!krId) { info.innerHTML = '<em>Projeto independente — sem vínculo com KR/Objetivo.</em>'; return; }
+            for (const o of dadosOKR) { const kr = o.krs.find(k => k.id === krId); if (kr) { info.innerHTML = `🔗 Objetivo vinculado automaticamente: <strong>${o.objetivo}</strong>`; return; } }
+            info.innerHTML = '';
+        }
+        function salvarProjeto() {
+            const titulo = document.getElementById('proj-titulo').value.trim();
+            if (!titulo) { alert('Título é obrigatório.'); return; }
+            const krId = document.getElementById('proj-kr').value ? parseInt(document.getElementById('proj-kr').value) : null;
+            let objetivoId = null;
+            if (krId) { for (const o of dadosOKR) { if (o.krs.find(k => k.id === krId)) { objetivoId = o.id; break; } } }
+            const custo = parseFloat(document.getElementById('proj-custo').value) || 0;
+            const projeto = { id: novoId(), tipo: 'completo', titulo, objetivoId, krId, justificativa: document.getElementById('proj-justificativa').value.trim(), objGeral: document.getElementById('proj-obj-geral').value.trim(), publico: document.getElementById('proj-publico').value.trim(), responsavel: document.getElementById('proj-responsavel').value.trim(), entregas: document.getElementById('proj-entregas').value.trim(), indicadores: document.getElementById('proj-indicadores').value.trim(), inicio: document.getElementById('proj-inicio').value, fim: document.getElementById('proj-fim').value, custo, riscos: document.getElementById('proj-riscos').value.trim(), premissas: document.getElementById('proj-premissas').value.trim(), restricoes: document.getElementById('proj-restricoes').value.trim(), onde: document.getElementById('proj-onde').value.trim(), status: 'executando', comprovacao: '', dataPrestacao: '', responsavelPrestacao: '' };
+            projetos.push(projeto);
+            if (krId) { dadosOKR.forEach(o => { const kr = o.krs.find(k => k.id === krId); if (kr) kr.projetoId = projeto.id; }); }
+            salvarEstado(); fecharModal('modal-projeto'); renderizarProjetos(); renderizarOKRs(); renderizarSWOT(); renderizarFOFA();
+        }
+        function abrirProjetoRapido() {
+            document.getElementById('rapido-titulo').value = '';
+            document.getElementById('rapido-data').value = '';
+            const sel = document.getElementById('rapido-kr');
+            sel.innerHTML = '<option value="">— Nenhum —</option>';
+            dadosOKR.forEach(o => { o.krs.forEach(kr => { sel.innerHTML += `<option value="${kr.id}">${kr.descricao} (${kr.atual}/${kr.meta})</option>`; }); });
+            document.getElementById('modal-proj-rapido').classList.add('show');
+        }
+        function salvarProjetoRapido() {
+            const titulo = document.getElementById('rapido-titulo').value.trim();
+            if (!titulo) { alert('Título é obrigatório.'); return; }
+            const krId = document.getElementById('rapido-kr').value ? parseInt(document.getElementById('rapido-kr').value) : null;
+            let objetivoId = null;
+            if (krId) { for (const o of dadosOKR) { if (o.krs.find(k => k.id === krId)) { objetivoId = o.id; break; } } }
+            const data = document.getElementById('rapido-data').value;
+            const proj = { id: novoId(), tipo: 'rapido', titulo, objetivoId, krId, justificativa: '', objGeral: '', publico: '', responsavel: '', entregas: '', indicadores: '', inicio: '', fim: data || '', custo: 0, riscos: '', premissas: '', restricoes: '', onde: '', status: 'executando', comprovacao: '', dataPrestacao: '', responsavelPrestacao: '' };
+            projetos.push(proj);
+            if (krId) { dadosOKR.forEach(o => { const kr = o.krs.find(k => k.id === krId); if (kr) kr.projetoId = proj.id; }); }
+            salvarEstado(); fecharModal('modal-proj-rapido'); renderizarProjetos(); renderizarOKRs();
+        }
+        function removeProjeto(id) {
+            if (!confirm('Remover este projeto? KRs vinculados ficarão sem projeto.')) return;
+            projetos = projetos.filter(p => p.id !== id);
+            dadosOKR.forEach(o => o.krs.forEach(k => { if (k.projetoId === id) k.projetoId = null; }));
+            salvarEstado(); renderizarProjetos(); renderizarOKRs(); renderizarPrestacao();
+        }
+        function getStatusBadge(status) {
+            const labels = { executando: '⏳ Executando', concluido: '✓ Concluído', cancelado: '✗ Cancelado' };
+            return `<span class="status-badge status-${status}">${labels[status] || status}</span>`;
+        }
+        function renderizarProjetos() {
+            const container = document.getElementById('lista-projetos'); if (!container) return;
+            container.innerHTML = '';
+            if (projetos.length === 0) { container.innerHTML = '<div class="alerta alerta-warn">Nenhum projeto cadastrado. O OKR precisa de um projeto para sair do papel.</div>'; return; }
+            projetos.forEach(p => {
+                const obj = dadosOKR.find(o => o.id === p.objetivoId);
+                let krInfo = '';
+                if (p.krId) { for (const o of dadosOKR) { const kr = o.krs.find(k => k.id === p.krId); if (kr) { krInfo = kr.descricao; break; } } }
+                const isRapido = p.tipo === 'rapido';
+                container.innerHTML += `<div class="card proj-card"><div class="card-header"><h3>${isRapido ? '⚡ ' : '📋 '}${p.titulo} ${isRapido ? '<span style="font-size:.7em;color:#856404;">(Rápido)</span>' : ''}</h3><div style="display:flex;gap:6px;align-items:center;">${getStatusBadge(p.status || 'executando')}<button class="btn btn-print btn-sm" onclick="imprimirProjeto(${p.id})">🖨️ Imprimir</button><button class="btn btn-print btn-sm" onclick="abrirPrestacao(${p.id})">Prestação</button><button class="btn btn-danger btn-sm" onclick="removeProjeto(${p.id})">×</button></div></div><div style="font-size:.85em;margin-bottom:8px;">${krInfo ? `<strong>Entrega o KR:</strong> <span class="chip proj-ok" style="font-size:.9em;padding:1px 8px;">${krInfo.substring(0, 60)}</span>` : '<span class="chip proj-warn" style="font-size:.9em;padding:1px 8px;">Projeto independente — sem KR vinculado</span>'}${obj ? `<br><strong>Objetivo:</strong> ${obj.objetivo.substring(0, 60)}` : ''}</div>${!isRapido ? `<div class="proj-info-grid">${p.responsavel ? `<div class="proj-info-item"><div class="label">Responsável</div><div class="value">${p.responsavel}</div></div>` : ''}${p.publico ? `<div class="proj-info-item"><div class="label">Público-alvo</div><div class="value">${p.publico}</div></div>` : ''}${p.inicio || p.fim ? `<div class="proj-info-item"><div class="label">Período</div><div class="value">${p.inicio ? formatarData(p.inicio) : '?'} → ${p.fim ? formatarData(p.fim) : '?'}</div></div>` : ''}${p.custo > 0 ? `<div class="proj-info-item"><div class="label">Custo</div><div class="value">R$ ${p.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div></div>` : ''}${p.onde ? `<div class="proj-info-item"><div class="label">Local</div><div class="value">${p.onde}</div></div>` : ''}</div>${p.objGeral ? `<div style="font-size:.85em;margin:8px 0;"><strong>Objetivo Geral:</strong> ${p.objGeral}</div>` : ''}${p.entregas ? `<div style="font-size:.85em;margin:8px 0;"><strong>Entregas:</strong> ${p.entregas.replace(/\n/g, ' · ')}</div>` : ''}` : ''}${p.comprovacao ? `<div style="font-size:.82em;margin:8px 0;padding:8px;background:#f0f8f4;border-radius:4px;"><strong>Comprovação:</strong> ${p.comprovacao.substring(0, 200)}${p.comprovacao.length > 200 ? '...' : ''}</div>` : ''}</div>`;
+            });
+        }
+
+        function abrirPrestacao(projetoId) {
+            projetoPrestacaoAtual = projetos.find(p => p.id === projetoId); if (!projetoPrestacaoAtual) return;
+            const obj = dadosOKR.find(o => o.id === projetoPrestacaoAtual.objetivoId);
+            document.getElementById('prestacao-info').innerHTML = `<div style="background:#f0f4f8;padding:12px;border-radius:6px;"><strong>Projeto:</strong> ${projetoPrestacaoAtual.titulo}<br>${obj ? `<strong>Objetivo:</strong> ${obj.objetivo}<br>` : ''}<strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'}</div>`;
+            document.getElementById('prestacao-status').value = projetoPrestacaoAtual.status || 'executando';
+            document.getElementById('prestacao-comprovacao').value = projetoPrestacaoAtual.comprovacao || '';
+            document.getElementById('prestacao-data').value = projetoPrestacaoAtual.dataPrestacao || '';
+            document.getElementById('prestacao-responsavel').value = projetoPrestacaoAtual.responsavelPrestacao || '';
+            document.getElementById('modal-prestacao').classList.add('show');
+        }
+        function salvarPrestacao() {
+            if (!projetoPrestacaoAtual) return;
+            projetoPrestacaoAtual.status = document.getElementById('prestacao-status').value;
+            projetoPrestacaoAtual.comprovacao = document.getElementById('prestacao-comprovacao').value;
+            projetoPrestacaoAtual.dataPrestacao = document.getElementById('prestacao-data').value;
+            projetoPrestacaoAtual.responsavelPrestacao = document.getElementById('prestacao-responsavel').value;
+            salvarEstado(); fecharModal('modal-prestacao'); renderizarProjetos(); renderizarPrestacao();
+        }
+        function renderizarPrestacao() {
+            const containerObjs = document.getElementById('lista-prestacao-objetivos');
+            if (containerObjs) {
+                if (dadosOKR.length === 0) { containerObjs.innerHTML = ''; }
+                else {
+                    let htmlObjs = '<div class="card"><div class="card-header"><h3>📊 Objetivos e Resultados-Chave do Ciclo</h3></div>';
+                    dadosOKR.forEach((obj, i) => {
+                        let krsHtml = '';
+                        if (obj.krs.length === 0) { krsHtml = '<em style="font-size:.85em;color:#999;">Nenhum KR cadastrado.</em>'; }
+                        else {
+                            krsHtml = '<div style="margin-top:8px;">';
+                            obj.krs.forEach(kr => {
+                                const prog = calcularProgresso(kr);
+                                const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red');
+                                const display = kr.tipo === 'reduzir' ? `🔻 ${kr.valorInicial} → ${kr.meta} (atual: ${kr.atual}) ${kr.unidade}` : `📈 ${kr.atual} / ${kr.meta} ${kr.unidade}`;
+                                krsHtml += `<div style="background:#fff;border:1px solid #eee;padding:8px;margin-bottom:6px;border-radius:4px;"><div style="display:flex;justify-content:space-between;font-size:.85em;"><strong>${kr.descricao}</strong><span style="color:#666;">${display}</span></div><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div></div>`;
+                            });
+                            krsHtml += '</div>';
+                        }
+                        htmlObjs += `<div style="border-left:4px solid #005A9C;padding:8px 12px;margin:10px 0;background:#f8fafd;border-radius:4px;"><strong style="color:#003366;">Objetivo ${i + 1}: ${obj.objetivo}</strong>${krsHtml}</div>`;
+                    });
+                    htmlObjs += '</div>';
+                    containerObjs.innerHTML = htmlObjs;
+                }
+            }
+            const container = document.getElementById('lista-prestacao'); if (!container) return;
+            const filtro = document.getElementById('filtro-status-prestacao')?.value || 'todos';
+            const lista = projetos.filter(p => filtro === 'todos' || p.status === filtro);
+            if (lista.length === 0) { container.innerHTML = '<div class="alerta alerta-warn">Nenhum projeto cadastrado ou nenhum corresponde ao filtro.</div>'; return; }
+            let html = '<div class="card"><div class="card-header"><h3>📋 Projetos e Comprovações</h3></div>';
+            lista.forEach(p => {
+                const obj = dadosOKR.find(o => o.id === p.objetivoId);
+                let krInfo = '';
+                if (p.krId) { for (const o of dadosOKR) { const kr = o.krs.find(k => k.id === p.krId); if (kr) { krInfo = kr.descricao; break; } } }
+                html += `<div style="border:1px solid #e0e0e0;border-left:5px solid #c9a227;padding:12px;margin-bottom:12px;border-radius:6px;background:#fffef9;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;"><strong>${p.titulo}</strong>${getStatusBadge(p.status || 'executando')}</div><div style="font-size:.85em;">${obj ? `<strong>Objetivo:</strong> ${obj.objetivo}<br>` : ''}${krInfo ? `<strong>Entrega o KR:</strong> ${krInfo}<br>` : ''}${p.responsavel ? `<strong>Responsável:</strong> ${p.responsavel}<br>` : ''}${p.inicio || p.fim ? `<strong>Período:</strong> ${p.inicio ? formatarData(p.inicio) : '?'} → ${p.fim ? formatarData(p.fim) : '?'}<br>` : ''}${p.custo > 0 ? `<strong>Custo:</strong> R$ ${p.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}<br>` : ''}</div>${p.comprovacao ? `<div style="margin-top:8px;padding:10px;background:#f0f8f4;border-left:4px solid #0B875B;border-radius:4px;font-size:.85em;"><strong>Comprovação:</strong> ${p.comprovacao}</div>` : '<div class="alerta alerta-warn" style="margin-top:8px;">Sem comprovação registrada.</div>'}${p.dataPrestacao ? `<div style="font-size:.78em;color:#666;margin-top:6px;">Prestação em ${formatarData(p.dataPrestacao)} por ${p.responsavelPrestacao || '—'}</div>` : ''}<div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="abrirPrestacao(${p.id})">Registrar / Editar Prestação</button></div></div>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function atualizarSelectCheckin() {
+            const select = document.getElementById('checkin-kr'); if (!select) return;
+            select.innerHTML = '<option value="">Selecione um KR...</option>';
+            dadosOKR.forEach(obj => { obj.krs.forEach(kr => { select.innerHTML += `<option value="${kr.id}|${obj.id}">${kr.descricao} (${kr.atual}/${kr.meta} ${kr.unidade})</option>`; }); });
+        }
+        function salvarCheckin() {
+            const select = document.getElementById('checkin-kr').value;
+            const novoValor = parseFloat(document.getElementById('checkin-valor').value);
+            if (!select || isNaN(novoValor)) { alert('Selecione um KR e informe o novo valor.'); return; }
+            if (novoValor < 0) { alert('Valor não pode ser negativo.'); return; }
+            const [krId, objId] = select.split('|').map(Number);
+            const obj = dadosOKR.find(o => o.id === objId);
+            const kr = obj ? obj.krs.find(k => k.id === krId) : null;
+            if (!kr) return;
+            kr.atual = novoValor;
+            historicoCheckins.push({ data: new Date().toLocaleString('pt-BR'), dataISO: new Date().toISOString(), kr: kr.descricao, krId, objId, cicloNome: ciclo.nome || '(não configurado)', cicloInicio: ciclo.inicio, cicloFim: ciclo.fim, avancou: document.getElementById('checkin-avancou').value, travou: document.getElementById('checkin-travou').value, decisao: document.getElementById('checkin-decisao').value });
+            salvarEstado();
+            ['checkin-valor', 'checkin-avancou', 'checkin-travou', 'checkin-decisao'].forEach(id => document.getElementById(id).value = '');
+            renderizarHistorico(); atualizarSelectCheckin(); alert('Check-in registrado!');
+        }
+        function renderizarHistorico() {
+            const c = document.getElementById('historico-checkins'); if (!c) return;
+            const filtrados = historicoCheckins.filter(h => h.cicloNome === (ciclo.nome || '(não configurado)'));
+            if (filtrados.length === 0) { c.innerHTML = '<p style="color:#666;font-size:.9em;">Nenhum check-in registrado neste ciclo.</p>'; return; }
+            c.innerHTML = filtrados.slice().reverse().map(h => `<div class="checkin-item"><div class="checkin-header"><strong>${h.kr}</strong><span>${h.data}</span></div><div style="font-size:.85em;margin-top:5px;"><p style="margin:3px 0;"><strong>Avançou:</strong> ${h.avancou || '—'}</p><p style="margin:3px 0;"><strong>Travou:</strong> ${h.travou || '—'}</p><p style="margin:3px 0;"><strong>Decisão:</strong> ${h.decisao || '—'}</p></div></div>`).join('');
+        }
+
+        let meuGrafico = null;
+        function atualizarDashboard() {
+            const totalObjs = dadosOKR.length; let totalKrs = 0; let somaProgresso = 0;
+            const labels = []; const data = [];
+            dadosOKR.forEach((obj, i) => {
+                let somaObj = 0;
+                obj.krs.forEach(kr => { totalKrs++; somaObj += calcularProgresso(kr); });
+                const media = obj.krs.length > 0 ? (somaObj / obj.krs.length) : 0;
+                somaProgresso += media;
+                labels.push(`Obj ${i + 1}: ${obj.objetivo.substring(0, 20)}${obj.objetivo.length > 20 ? '...' : ''}`);
+                data.push(Math.round(media));
+            });
+            const geral = totalObjs > 0 ? Math.round(somaProgresso / totalObjs) : 0;
+            document.getElementById('dash-geral').textContent = geral + '%';
+            document.getElementById('dash-total-obj').textContent = totalObjs;
+            document.getElementById('dash-total-kr').textContent = totalKrs;
+            document.getElementById('dash-total-proj').textContent = projetos.length;
+            const krsSemProjeto = [];
+            dadosOKR.forEach(o => o.krs.forEach(kr => {
+                const temProjeto = projetos.some(p => p.krId === kr.id) || (kr.projetoId && projetos.some(p => p.id === kr.projetoId));
+                if (!temProjeto) krsSemProjeto.push({ desc: kr.descricao, obj: o.objetivo });
+            }));
+            const projsSemKR = projetos.filter(p => !p.krId);
+            let swotOrfaos = [];
+            Object.keys(grupos).forEach(g => { swot[g].forEach(item => { if (!isSwotAddressed(item.id)) swotOrfaos.push({ ...item, grupo: g }); }); });
+            const fofaOrfas = fofa.filter(f => !dadosOKR.some(o => (o.fofa || []).includes(f.id)) && !projetos.some(p => (p.fofa || []).includes(f.id)));
+            const totalOrfaos = swotOrfaos.length + fofaOrfas.length + krsSemProjeto.length + projsSemKR.length;
+            const card = document.getElementById('dash-orphan-card');
+            if (totalOrfaos > 0) { card.style.display = ''; document.getElementById('dash-orphan-count').textContent = totalOrfaos; }
+            else { card.style.display = 'none'; }
+            const orphanArea = document.getElementById('orphan-area');
+            if (totalOrfaos === 0) { orphanArea.innerHTML = '<div class="alerta alerta-success">✓ Tudo conectado! SWOT, FOFA, OKRs, KRs e Projetos estão alinhados.</div>'; }
+            else {
+                let html = '';
+                if (krsSemProjeto.length > 0) { html += `<div class="orphan-section"><h4>⚠ KRs sem Projeto (${krsSemProjeto.length})</h4><ul>`; krsSemProjeto.forEach(k => { html += `<li><strong>${k.desc}</strong> <em style="color:#666;">(${k.obj.substring(0, 40)})</em></li>`; }); html += '</ul></div>'; }
+                if (projsSemKR.length > 0) { html += `<div class="orphan-section"><h4>📋 Projetos independentes (${projsSemKR.length})</h4><ul>`; projsSemKR.forEach(p => { html += `<li><strong>${p.titulo}</strong></li>`; }); html += '</ul></div>'; }
+                if (swotOrfaos.length > 0) { html += `<div class="orphan-section"><h4>🔍 Itens SWOT órfãos (${swotOrfaos.length})</h4><ul>`; swotOrfaos.forEach(i => { html += `<li><strong>${grupos[i.grupo].letra}${i.id}:</strong> ${i.texto}</li>`; }); html += '</ul></div>'; }
+                if (fofaOrfas.length > 0) { html += `<div class="orphan-section"><h4>🔀 Estratégias FOFA órfãs (${fofaOrfas.length})</h4><ul>`; fofaOrfas.forEach(f => { html += `<li><strong>${f.tipo}${f.id}:</strong> ${f.estrategia}</li>`; }); html += '</ul></div>'; }
+                orphanArea.innerHTML = html;
+            }
+            const canvas = document.getElementById('grafico-okr'); const fallback = document.getElementById('grafico-fallback');
+            if (labels.length === 0) { if (canvas) canvas.style.display = 'none'; if (fallback) { fallback.style.display = 'flex'; fallback.innerHTML = '<em style="color:#999;">Nenhum objetivo cadastrado.</em>'; } return; }
+            if (typeof Chart !== 'undefined' && canvas) {
+                canvas.style.display = 'block'; if (fallback) fallback.style.display = 'none';
+                if (meuGrafico) meuGrafico.destroy();
+                try { meuGrafico = new Chart(canvas.getContext('2d'), { type: 'bar', data: { labels, datasets: [{ label: 'Progresso (%)', data, backgroundColor: '#005A9C', borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } } }); }
+                catch (e) { console.warn('Chart.js falhou:', e); if (canvas) canvas.style.display = 'none'; renderizarChartFallback(labels, data, fallback); }
+            } else { if (canvas) canvas.style.display = 'none'; renderizarChartFallback(labels, data, fallback); }
+        }
+        function renderizarChartFallback(labels, data, fallback) {
+            if (!fallback) return;
+            fallback.style.display = 'flex';
+            fallback.innerHTML = labels.map((label, i) => {
+                const pct = data[i]; const cor = pct >= 70 ? '#0B875B' : (pct >= 40 ? '#e67e22' : '#dc3545');
+                return `<div class="chart-fallback-item"><div class="chart-fallback-label">${label}</div><div class="chart-fallback-bar"><div class="chart-fallback-fill" style="width:${pct}%;background:${cor};">${pct}%</div></div></div>`;
+            }).join('');
+        }
+
+        const PRINT_CSS = `body{font-family:'Segoe UI',Tahoma,sans-serif;color:#333;line-height:1.5;margin:0;padding:30px;}.doc-header{border-bottom:3px solid #003366;padding-bottom:15px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;}.doc-logo{width:80px;height:80px;border:2px dashed #005A9C;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.7em;color:#005A9C;text-align:center;flex-shrink:0;}.doc-titulo{flex:1;}.doc-titulo h1{color:#003366;margin:0 0 5px 0;font-size:1.4em;}.doc-titulo .subtitulo{color:#666;font-size:.85em;}.doc-titulo .meta{font-size:.78em;color:#666;margin-top:6px;}h2{color:#005A9C;border-bottom:1px solid #ddd;padding-bottom:6px;font-size:1.1em;margin-top:25px;}h3{color:#003366;font-size:1em;margin:15px 0 8px 0;}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.82em;}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top;}th{background:#eef4fa;color:#003366;}.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}.swot-box{border:1px solid #ccc;border-radius:6px;padding:10px;}.swot-box h4{margin:0 0 8px 0;font-size:.9em;}.swot-box.f h4{color:#0B875B;}.swot-box.w h4{color:#dc3545;}.swot-box.o h4{color:#005A9C;}.swot-box.a h4{color:#b35d00;}.swot-box ul{margin:0;padding-left:18px;font-size:.82em;}.progress-bar{background:#e0e0e0;border-radius:10px;height:14px;overflow:hidden;margin:4px 0;}.progress-fill{height:100%;text-align:center;color:#fff;font-size:.65em;line-height:14px;font-weight:bold;}.bg-green{background:#0B875B;}.bg-yellow{background:#e67e22;}.bg-red{background:#dc3545;}.assinatura{margin-top:50px;display:flex;gap:60px;justify-content:space-around;}.assinatura .linha{text-align:center;flex:1;}.assinatura .linha .risco{border-top:1px solid #333;padding-top:5px;font-size:.8em;margin-top:40px;}.text-center{text-align:center;}.text-small{font-size:.8em;color:#666;}.box{background:#f0f4f8;border-left:4px solid #005A9C;padding:10px 14px;border-radius:4px;margin:10px 0;font-size:.85em;}.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72em;font-weight:bold;}.badge-executando{background:#fff3cd;color:#856404;}.badge-concluido{background:#d4edda;color:#0B875B;}.badge-cancelado{background:#f8d7da;color:#dc3545;}@media print{@page{margin:15mm;}}`;
+
+        function abrirImpressao(htmlContent, titulo) {
+            const win = window.open('', '_blank');
+            if (!win) { alert('Permita pop-ups para imprimir.'); return; }
+            win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${titulo}</title><style>${PRINT_CSS}</style></head><body>${htmlContent}</body></html>`);
+            win.document.close();
+            setTimeout(() => { win.focus(); win.print(); }, 600);
+        }
+        function cabecalhoDoc(titulo, subtitulo) {
+            return `<div class="doc-header"><div class="doc-logo">LOGO</div><div class="doc-titulo"><h1>${titulo}</h1><div class="subtitulo">${subtitulo}</div><div class="meta"><strong>Gabinete:</strong> [Nome do Gabinete] &nbsp;|&nbsp; <strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'} &nbsp;|&nbsp; <strong>Gerado em:</strong> ${new Date().toLocaleString('pt-BR')}</div></div></div>`;
+        }
+
+        function imprimirPlanoEstrategico() {
+            let dirHTML = `<h2>0. Diretrizes do Mandato</h2><table><tr><th style="width:20%">Missão</th><td>${diretrizes.missao || 'Não definida'}</td></tr><tr><th>Visão (Quadriênio)</th><td>${diretrizes.visao || 'Não definida'}</td></tr><tr><th>Valores</th><td>${diretrizes.valores || 'Não definidos'}</td></tr><tr><th>Lema</th><td><strong>${diretrizes.lema || 'Não definido'}</strong></td></tr></table>`;
+            let fontesHTML = '';
+            if (fontes.length > 0) {
+                fontesHTML = `<h2>Fontes Consultadas</h2><ul>`;
+                fontes.forEach(f => { fontesHTML += `<li><strong>${f.nome}</strong> ${f.partido ? `(${f.partido})` : ''} — <a href="${f.link}" target="_blank">${f.link}</a></li>`; });
+                fontesHTML += `</ul>`;
+            }
+            let swotHTML = '<div class="swot-grid">';
+            Object.keys(grupos).forEach(g => {
+                const letra = grupos[g].letra;
+                swotHTML += `<div class="swot-box ${letra.toLowerCase()}"><h4>${letra} — ${grupos[g].label}</h4><ul>`;
+                if (swot[g].length === 0) swotHTML += '<li><em>Nenhum item.</em></li>';
+                swot[g].forEach(item => { swotHTML += `<li><strong>${letra}${item.id}</strong>: ${item.texto}</li>`; });
+                swotHTML += '</ul></div>';
+            });
+            swotHTML += '</div>';
+            let fofaHTML = '';
+            ['FO', 'FA', 'WO', 'WA'].forEach(tipo => {
+                const items = fofa.filter(f => f.tipo === tipo);
+                if (items.length > 0) {
+                    fofaHTML += `<h3>${fofaConfig[tipo].titulo}</h3>`;
+                    items.forEach(f => {
+                        const itemsTexto = f.items.map(id => { for (const g in swot) { const found = swot[g].find(i => i.id === id); if (found) return `${grupos[g].letra}${id}`; } return id; }).join(', ');
+                        fofaHTML += `<div class="box"><strong>${itemsTexto}</strong> — ${f.estrategia}</div>`;
+                    });
+                }
+            });
+            let okrHTML = '';
+            dadosOKR.forEach((obj, i) => {
+                okrHTML += `<h3>Objetivo ${i + 1}: ${obj.objetivo}</h3>`;
+                if ((obj.swot || []).length > 0) {
+                    okrHTML += `<div style="font-size:.82em;margin:4px 0;"><strong>SWOT endereçada:</strong> `;
+                    okrHTML += obj.swot.map(id => { for (const g in swot) { const f = swot[g].find(x => x.id === id); if (f) return `${grupos[g].letra}${id}: ${f.texto}`; } return ''; }).filter(Boolean).join('; ');
+                    okrHTML += `</div>`;
+                }
+                if (obj.krs.length === 0) { okrHTML += `<p class="text-small"><em>Nenhum KR cadastrado.</em></p>`; }
+                else {
+                    okrHTML += `<table><thead><tr><th style="width:50%">Resultado-Chave</th><th>Tipo</th><th>Meta</th><th>Atual</th><th>Progresso</th></tr></thead><tbody>`;
+                    obj.krs.forEach(kr => {
+                        const prog = calcularProgresso(kr); const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red');
+                        const tipoLabel = kr.tipo === 'reduzir' ? `📉 Reduzir (de ${kr.valorInicial})` : `📈 Aumentar`;
+                        okrHTML += `<tr><td>${kr.descricao}</td><td>${tipoLabel}</td><td>${kr.meta} ${kr.unidade}</td><td>${kr.atual} ${kr.unidade}</td><td><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div></td></tr>`;
+                    });
+                    okrHTML += `</tbody></table>`;
+                }
+            });
+            let projHTML = '';
+            if (projetos.length > 0) {
+                projHTML = '<h2>Projetos Vinculados</h2><table><thead><tr><th>Projeto</th><th>Status</th><th>Responsável</th><th>Período</th></tr></thead><tbody>';
+                projetos.forEach(p => {
+                    const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' };
+                    projHTML += `<tr><td>${p.titulo}</td><td>${labels[p.status] || p.status || '—'}</td><td>${p.responsavel || '—'}</td><td>${p.inicio ? formatarData(p.inicio) : '?'} → ${p.fim ? formatarData(p.fim) : '?'}</td></tr>`;
+                });
+                projHTML += '</tbody></table>';
+            }
+            const html = `${cabecalhoDoc('Plano Estratégico', 'Documento de Planejamento do Mandato')}${dirHTML}${fontesHTML}<h2>1. Diagnóstico SWOT</h2>${swotHTML}<h2>2. Cruzamentos Estratégicos FOFA</h2>${fofaHTML || '<p class="text-small"><em>Nenhuma estratégia FOFA registrada.</em></p>'}<h2>3. Objetivos e Resultados-Chave (OKRs)</h2>${okrHTML || '<p class="text-small"><em>Nenhum objetivo cadastrado.</em></p>'}${projHTML}<div class="assinatura"><div class="linha"><div class="risco">Parlamentar</div></div><div class="linha"><div class="risco">Chefe de Gabinete</div></div></div><p class="text-small text-center" style="margin-top:20px;">Documento gerado pelo Painel de OKRs v${VERSION} · ${new Date().toLocaleString('pt-BR')}</p>`;
+            abrirImpressao(html, 'Plano Estratégico — ' + (ciclo.nome || 'Ciclo'));
+        }
+
+        function imprimirCheckinAssinatura() {
+            const checkinsCiclo = historicoCheckins.filter(h => h.cicloNome === (ciclo.nome || '(não configurado)'));
+            let krsHTML = '<table><thead><tr><th style="width:40%">Resultado-Chave</th><th>Meta</th><th>Atual</th><th>Progresso</th></tr></thead><tbody>';
+            dadosOKR.forEach(obj => { obj.krs.forEach(kr => { const prog = calcularProgresso(kr); const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red'); krsHTML += `<tr><td>${kr.descricao}<br><span class="text-small">${obj.objetivo.substring(0, 50)}</span></td><td>${kr.meta} ${kr.unidade}</td><td>${kr.atual} ${kr.unidade}</td><td><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div></td></tr>`; }); });
+            krsHTML += '</tbody></table>';
+            let checkinsHTML = '';
+            if (checkinsCiclo.length === 0) { checkinsHTML = '<p class="text-small"><em>Nenhum check-in registrado neste ciclo.</em></p>'; }
+            else {
+                checkinsHTML = '<table><thead><tr><th>Data</th><th>KR</th><th>Avançou</th><th>Travou</th><th>Decisão</th></tr></thead><tbody>';
+                checkinsCiclo.forEach(h => { checkinsHTML += `<tr><td>${h.data}</td><td>${h.kr}</td><td>${h.avancou || '—'}</td><td>${h.travou || '—'}</td><td>${h.decisao || '—'}</td></tr>`; });
+                checkinsHTML += '</tbody></table>';
+            }
+            const html = `${cabecalhoDoc('Relatório de Check-in do Ciclo', 'Acompanhamento de OKRs para Assinatura')}<div class="box"><strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'}<br><strong>Período:</strong> ${ciclo.inicio ? formatarData(ciclo.inicio) : '?'} até ${ciclo.fim ? formatarData(ciclo.fim) : '?'}<br><strong>Total de check-ins no ciclo:</strong> ${checkinsCiclo.length}</div><h2>1. Situação Atual dos KRs</h2>${krsHTML || '<p class="text-small"><em>Nenhum KR cadastrado.</em></p>'}<h2>2. Histórico de Check-ins</h2>${checkinsHTML}<div class="assinatura"><div class="linha"><div class="risco">Responsável pelo Acompanhamento</div></div><div class="linha"><div class="risco">Parlamentar</div></div></div><p class="text-small text-center" style="margin-top:20px;">Documento gerado pelo Painel de OKRs v${VERSION} · ${new Date().toLocaleString('pt-BR')}</p>`;
+            abrirImpressao(html, 'Check-in — ' + (ciclo.nome || 'Ciclo'));
+        }
+
+        function imprimirPrestacaoConsolidada() {
+            const filtro = document.getElementById('filtro-status-prestacao')?.value || 'todos';
+            const lista = projetos.filter(p => filtro === 'todos' || p.status === filtro);
+            let html = `${cabecalhoDoc('Prestação de Contas', 'Relatório Consolidado de Projetos')}`;
+            html += `<div class="box"><strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'}<br><strong>Projetos listados:</strong> ${lista.length}</div>`;
+            html += `<h2>1. Objetivos e Resultados-Chave (Promessas)</h2>`;
+            if (dadosOKR.length === 0) { html += `<p class="text-small"><em>Nenhum objetivo cadastrado.</em></p>`; }
+            else {
+                dadosOKR.forEach((obj, i) => {
+                    html += `<h3>Objetivo ${i + 1}: ${obj.objetivo}</h3>`;
+                    if (obj.krs.length === 0) { html += `<p class="text-small"><em>Nenhum KR cadastrado.</em></p>`; }
+                    else {
+                        html += `<table><thead><tr><th>KR</th><th>Tipo</th><th>Meta</th><th>Atual</th><th>Progresso</th></tr></thead><tbody>`;
+                        obj.krs.forEach(kr => { const prog = calcularProgresso(kr); const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red'); const tipoLabel = kr.tipo === 'reduzir' ? `📉 Reduzir (de ${kr.valorInicial})` : `📈 Aumentar`; html += `<tr><td>${kr.descricao}</td><td>${tipoLabel}</td><td>${kr.meta} ${kr.unidade}</td><td>${kr.atual} ${kr.unidade}</td><td><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div></td></tr>`; });
+                        html += `</tbody></table>`;
+                    }
+                });
+            }
+            html += `<h2>2. Projetos e Comprovações (Execução)</h2>`;
+            if (lista.length === 0) { html += `<p class="text-small"><em>Nenhum projeto no filtro atual.</em></p>`; }
+            else {
+                lista.forEach(p => {
+                    const obj = dadosOKR.find(o => o.id === p.objetivoId); let krInfo = '';
+                    if (p.krId) { for (const o of dadosOKR) { const kr = o.krs.find(k => k.id === p.krId); if (kr) { krInfo = kr.descricao; break; } } }
+                    const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' };
+                    html += `<div style="border:1px solid #ccc;border-radius:6px;padding:12px;margin:10px 0;page-break-inside:avoid;"><h3 style="margin-top:0;">${p.titulo} <span class="badge badge-${p.status || 'executando'}">${labels[p.status] || 'Executando'}</span></h3><p class="text-small"><strong>Objetivo:</strong> ${obj ? obj.objetivo : '—'}<br>${krInfo ? `<strong>KR entregue:</strong> ${krInfo}<br>` : ''}${p.responsavel ? `<strong>Responsável:</strong> ${p.responsavel}<br>` : ''}${p.inicio || p.fim ? `<strong>Período:</strong> ${p.inicio ? formatarData(p.inicio) : '?'} → ${p.fim ? formatarData(p.fim) : '?'}<br>` : ''}${p.custo > 0 ? `<strong>Custo:</strong> R$ ${p.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}<br>` : ''}</p><div style="background:#f0f8f4;padding:10px;border-radius:4px;font-size:.85em;margin-top:8px;"><strong>Comprovação:</strong> ${p.comprovacao || '<em>Não registrada.</em>'}</div>${p.dataPrestacao ? `<p class="text-small" style="margin:6px 0 0;">Prestação em ${formatarData(p.dataPrestacao)} por ${p.responsavelPrestacao || '—'}</p>` : ''}</div>`;
+                });
+            }
+            html += `<div class="assinatura"><div class="linha"><div class="risco">Responsável pela Prestação</div></div><div class="linha"><div class="risco">Parlamentar</div></div></div>`;
+            html += `<p class="text-small text-center" style="margin-top:20px;">Documento gerado pelo Painel de OKRs v${VERSION} · ${new Date().toLocaleString('pt-BR')}</p>`;
+            abrirImpressao(html, 'Prestação de Contas — ' + (ciclo.nome || 'Ciclo'));
+        }
+
+        function imprimirProjeto(id) {
+            const p = projetos.find(x => x.id === id); if (!p) return;
+            const obj = dadosOKR.find(o => o.id === p.objetivoId); let krInfo = '';
+            if (p.krId) { for (const o of dadosOKR) { const kr = o.krs.find(k => k.id === p.krId); if (kr) { krInfo = kr.descricao; break; } } }
+            const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' }; const isRapido = p.tipo === 'rapido';
+            const html = `${cabecalhoDoc('Projeto: ' + p.titulo, isRapido ? 'Projeto Rápido' : 'Termo de Abertura de Projeto (TAP)')}<div class="box"><strong>Status:</strong> ${labels[p.status] || 'Executando'} &nbsp;|&nbsp; <strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'}</div><h2>Vínculo Estratégico</h2><table><tr><th style="width:30%">Objetivo</th><td>${obj ? obj.objetivo : '<em>Projeto independente</em>'}</td></tr><tr><th>KR Entregue</th><td>${krInfo || '<em>Sem KR vinculado</em>'}</td></tr></table>${p.justificativa ? `<h2>1. Justificativa (Por Quê?)</h2><p>${p.justificativa}</p>` : ''}${p.objGeral ? `<h2>2. Objetivo Geral</h2><p>${p.objGeral}</p>` : ''}${(p.publico || p.responsavel) ? `<h2>3. Pessoas (Quem?)</h2><table>${p.publico ? `<tr><th style="width:30%">Público-alvo</th><td>${p.publico}</td></tr>` : ''}${p.responsavel ? `<tr><th>Responsável</th><td>${p.responsavel}</td></tr>` : ''}</table>` : ''}${(p.entregas || p.indicadores) ? `<h2>4. Execução (Como?)</h2>${p.entregas ? `<p><strong>Entregas:</strong></p><ul>${p.entregas.split('\n').filter(Boolean).map(e => `<li>${e}</li>`).join('')}</ul>` : ''}${p.indicadores ? `<p><strong>Indicadores:</strong> ${p.indicadores}</p>` : ''}` : ''}${(p.inicio || p.fim || p.custo > 0) ? `<h2>5. Prazos e Custos (Quando?)</h2><table>${p.inicio ? `<tr><th style="width:30%">Início</th><td>${formatarData(p.inicio)}</td></tr>` : ''}${p.fim ? `<tr><th>Fim</th><td>${formatarData(p.fim)}</td></tr>` : ''}${p.custo > 0 ? `<tr><th>Custo Estimado</th><td>R$ ${p.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td></tr>` : ''}</table>` : ''}${(p.premissas || p.restricoes || p.riscos) ? `<h2>6. Riscos e Restrições</h2>${p.premissas ? `<p><strong>Premissas:</strong> ${p.premissas}</p>` : ''}${p.restricoes ? `<p><strong>Restrições:</strong> ${p.restricoes}</p>` : ''}${p.riscos ? `<p><strong>Riscos:</strong> ${p.riscos}</p>` : ''}` : ''}${p.onde ? `<h2>7. Localização (Onde?)</h2><p>${p.onde}</p>` : ''}${p.comprovacao ? `<h2>Prestação de Contas</h2><div style="background:#f0f8f4;padding:10px;border-radius:4px;font-size:.85em;"><strong>Comprovação:</strong> ${p.comprovacao}</div>${p.dataPrestacao ? `<p class="text-small">Prestação em ${formatarData(p.dataPrestacao)} por ${p.responsavelPrestacao || '—'}</p>` : ''}` : ''}<div class="assinatura"><div class="linha"><div class="risco">Responsável pelo Projeto</div></div><div class="linha"><div class="risco">Parlamentar</div></div></div><p class="text-small text-center" style="margin-top:20px;">Documento gerado pelo Painel de OKRs v${VERSION} · ${new Date().toLocaleString('pt-BR')}</p>`;
+            abrirImpressao(html, 'Projeto — ' + p.titulo);
+        }
+
+        function fecharModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
+        document.querySelectorAll('.modal').forEach(m => { m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }); });
+        
+        function limparTudo() {
+            if (!confirm('ATENÇÃO: Isso apagará TODOS os dados. Continuar?')) return;
+            diretrizes = { missao: '', visao: '', valores: '', lema: '' };
+            fontes = []; document.getElementById('dir-missao').value = ''; document.getElementById('dir-visao').value = ''; document.getElementById('dir-valores').value = ''; document.getElementById('dir-lema').value = '';
+            swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
+            fofa = []; dadosOKR = []; projetos = []; historicoCheckins = []; nextId = 1;
+            ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
+            salvarEstado(); renderizarFontes(); renderizarSWOT(); renderizarFOFA(); renderizarOKRs(); renderizarProjetos(); atualizarSelectCheckin(); renderizarHistorico(); renderizarPrestacao(); atualizarDashboard(); atualizarDisplayCiclo();
+        }
+        
+        function carregarExemplo() {
+            if (!confirm('Isso substituirá todos os dados atuais por um exemplo. Continuar?')) return;
+            limparTudo();
+            diretrizes = { missao: 'Representar a população de Porto Velho com foco em resultados.', visao: 'Ser referência em gestão pública até 2028.', valores: 'Ética, Transparência, Inovação.', lema: 'Por um mandato de resultados!' };
+            document.getElementById('dir-missao').value = diretrizes.missao; document.getElementById('dir-visao').value = diretrizes.visao; document.getElementById('dir-valores').value = diretrizes.valores; document.getElementById('dir-lema').value = diretrizes.lema;
+            fontes = [{ id: 99, nome: 'João da Silva', partido: 'PT', link: 'https://divulgacandcontas.tse.jus.br/' }];
+            ciclo = { nome: '1º Trimestre / 2027', inicio: '2027-01-01', fim: '2027-03-31', ano: 2027 };
+            swot = { forcas: [{ id: 1, texto: 'Equipe com boa qualificação técnica' }], fraquezas: [{ id: 2, texto: 'Falta de sistema de gestão de demandas' }], oportunidades: [{ id: 3, texto: 'Edital federal para modernização' }], ameacas: [{ id: 4, texto: 'Corte orçamentário previsto' }] };
+            nextId = 5;
+            fofa = [{ id: 5, tipo: 'FO', items: [1, 3], estrategia: 'Inscrever o gabinete no edital federal usando a equipe qualificada para elaborar a proposta até março.' }];
+            dadosOKR = [{ id: 6, objetivo: 'Modernizar a gestão de demandas do gabinete', swot: [1, 2, 3], fofa: [5], krs: [{ id: 7, descricao: 'Implantar sistema de Kanban', tipo: 'aumentar', meta: 100, atual: 40, unidade: '%', projetoId: 9 }, { id: 8, descricao: 'Reduzir tempo de resposta ao cidadão', tipo: 'reduzir', valorInicial: 12, meta: 5, atual: 12, unidade: 'dias', projetoId: null }] }];
+            projetos = [{ id: 9, tipo: 'completo', titulo: 'Implantação do Sistema de Demandas', objetivoId: 6, krId: 7, justificativa: 'A falta de sistema gera perda de prazos.', objGeral: 'Organizar 100% das demandas até o fim do trimestre.', publico: 'Cidadãos do município', responsavel: 'Chefe de Gabinete', entregas: 'Sistema implantado\nManual de uso\nEquipe treinada', indicadores: 'Redução de 40% no tempo de resposta', inicio: '2027-01-15', fim: '2027-03-30', custo: 0, riscos: 'Resistência da equipe', premissas: 'Equipe disponível', restricoes: 'Sem contratação', onde: 'Gabinete central', status: 'executando', comprovacao: '', dataPrestacao: '', responsavelPrestacao: '' }];
+            nextId = 100;
+            salvarEstado(); renderizarFontes(); renderizarSWOT(); renderizarFOFA(); renderizarOKRs(); renderizarProjetos(); atualizarSelectCheckin(); renderizarHistorico(); renderizarPrestacao(); atualizarDashboard(); atualizarDisplayCiclo();
+        }
+
+        // --- INICIALIZAÇÃO ---
+        window.onload = () => {
+            carregarEstado(); // Carrega rápido do cache local primeiro
+            atualizarInterfaceCompleta();
+            
+            // Se o usuário já estiver logado, busca os dados mais atualizados da nuvem em background
+            if (localStorage.getItem('loggedUserEmail')) {
+                carregarDadosDoSheets(true); // Passando 'true' para não exibir alerta de sucesso ao carregar
+            }
+        };
+    </script>
+</body>
+</html>
