@@ -174,6 +174,8 @@
         .btn-sugerir{float:right;background:#fff8e1;border:1px solid #e6c65c;color:#8a6d00;border-radius:12px;font-size:.85em;padding:1px 10px;cursor:pointer;font-weight:bold;}
         .btn-sugerir:hover{background:#ffefb3;}
         .input-cor{width:100%;height:38px;padding:2px;border:1px solid #ccc;border-radius:5px;cursor:pointer;}
+.amostra-cores{display:inline-flex;border:1px solid #ccc;border-radius:5px;overflow:hidden;height:34px;flex-shrink:0;}
+        .amostra-cores i{display:block;width:26px;height:100%;}
         .acoes-diretrizes{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;}
         .logo-area img{max-width:100%;max-height:100%;object-fit:contain;}
         @media (max-width:700px){.perfil-grid{grid-template-columns:1fr;}.foto-3x4{margin:0 auto;}}
@@ -484,9 +486,17 @@
             <!-- IDENTIDADE VISUAL -->
             <div class="card">
                 <div class="card-header"><h3>🎨 Identidade Visual do Documento</h3></div>
+                <div class="form-group">
+                    <label>Partido — aplicar cores sugeridas</label>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <select id="dir-partido-cores" onchange="aplicarCoresPartido(this.value)" style="flex:1;"><option value="">— Escolha o partido para aplicar as cores —</option></select>
+                        <span id="amostra-cores" class="amostra-cores"><i></i><i></i></span>
+                    </div>
+                    <div class="dica">As cores vêm da aba "Partidos" da planilha (editável). Depois de aplicar, você pode ajustar as cores abaixo.</div>
+                </div>
                 <div class="form-row">
-                    <div class="form-group"><label>Cor principal (do partido)</label><input type="color" id="dir-cor1" value="#0B2E59" class="input-cor"></div>
-                    <div class="form-group"><label>Cor de destaque</label><input type="color" id="dir-cor2" value="#C9A227" class="input-cor"></div>
+                    <div class="form-group"><label>Cor principal (do partido)</label><input type="color" id="dir-cor1" value="#0B2E59" class="input-cor" oninput="atualizarAmostraCores()"></div>
+                    <div class="form-group"><label>Cor de destaque</label><input type="color" id="dir-cor2" value="#C9A227" class="input-cor" oninput="atualizarAmostraCores()"></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -1519,6 +1529,7 @@
                 const el = document.getElementById(CAMPOS_DIR[k]);
                 if (el) diretrizes[k] = (el.value || '').trim();
             }
+            const selP = document.getElementById('dir-partido-cores'); if (selP) diretrizes.partidoSigla = selP.value;
             ['missao', 'visao', 'valores', 'lema'].forEach(k => {
                 const el = document.getElementById('dir-' + k);
                 if (el) diretrizes[k] = el.value.trim();
@@ -1529,6 +1540,7 @@
                 const el = document.getElementById(CAMPOS_DIR[k]);
                 if (el) el.value = (diretrizes[k] !== undefined && diretrizes[k] !== '') ? diretrizes[k] : (DIR_PADRAO[k] || '');
             }
+            renderizarSelectPartidos();
             const gd = document.getElementById('gabinete-display');
             if (gd) gd.textContent = diretrizes.gabinete || '[Nome do Gabinete]';
             const lbl = document.getElementById('lbl-opacidade');
@@ -1648,6 +1660,49 @@
                 baixar.forEach(t => { if (d.imagens && d.imagens[t]) { midia[t] = d.imagens[t]; v[t] = info[t].atualizado; } });
                 gravarVersaoMidia(v); salvarMidia(); renderizarMidia();
             } catch (e) { console.warn('Não foi possível baixar as imagens do Drive.', e); }
+        }
+
+        // --- Partidos e cores sugeridas ---
+        const PARTIDOS_PADRAO = [{"numero": 10, "sigla": "REPUBLICANOS", "nome": "Republicanos", "principal": "#0062AD", "destaque": "#E8B400"}, {"numero": 11, "sigla": "PP", "nome": "Progressistas", "principal": "#203F71", "destaque": "#2AA7DF"}, {"numero": 12, "sigla": "PDT", "nome": "Partido Democrático Trabalhista", "principal": "#B01A4C", "destaque": "#E8B400"}, {"numero": 13, "sigla": "PT", "nome": "Partido dos Trabalhadores", "principal": "#C10C22", "destaque": "#F2B705"}, {"numero": 14, "sigla": "MISSÃO", "nome": "Partido Missão", "principal": "#1F1F1F", "destaque": "#FDBF35"}, {"numero": 15, "sigla": "MDB", "nome": "Movimento Democrático Brasileiro", "principal": "#2B8445", "destaque": "#F2C500"}, {"numero": 16, "sigla": "PSTU", "nome": "Partido Socialista dos Trabalhadores Unificado", "principal": "#A80F26", "destaque": "#E8B400"}, {"numero": 18, "sigla": "REDE", "nome": "Rede Sustentabilidade", "principal": "#2E8576", "destaque": "#E8B400"}, {"numero": 20, "sigla": "PODE", "nome": "Podemos", "principal": "#23862A", "destaque": "#E8B400"}, {"numero": 21, "sigla": "PCB", "nome": "Partido Comunista Brasileiro", "principal": "#C00000", "destaque": "#F2C500"}, {"numero": 22, "sigla": "PL", "nome": "Partido Liberal", "principal": "#015AAA", "destaque": "#F2C500"}, {"numero": 23, "sigla": "CIDADANIA", "nome": "Cidadania", "principal": "#C40075", "destaque": "#E8B400"}, {"numero": 25, "sigla": "PRD", "nome": "Partido Renovação Democrática", "principal": "#0B6E24", "destaque": "#F2C500"}, {"numero": 27, "sigla": "DC", "nome": "Democracia Cristã", "principal": "#015F9D", "destaque": "#E8B400"}, {"numero": 28, "sigla": "PRTB", "nome": "Partido Renovador Trabalhista Brasileiro", "principal": "#1F8F31", "destaque": "#F2C500"}, {"numero": 29, "sigla": "PCO", "nome": "Partido da Causa Operária", "principal": "#A00000", "destaque": "#E8B400"}, {"numero": 30, "sigla": "NOVO", "nome": "Partido Novo", "principal": "#D85E0F", "destaque": "#1C2B4A"}, {"numero": 33, "sigla": "MOBILIZA", "nome": "Mobilização Nacional", "principal": "#C91E00", "destaque": "#E8B400"}, {"numero": 35, "sigla": "DEMOCRATA", "nome": "Democrata (ex-PMB)", "principal": "#003366", "destaque": "#E8B400"}, {"numero": 36, "sigla": "AGIR", "nome": "Agir", "principal": "#025B97", "destaque": "#E8B400"}, {"numero": 40, "sigla": "PSB", "nome": "Partido Socialista Brasileiro", "principal": "#1F2A44", "destaque": "#FFCC00"}, {"numero": 43, "sigla": "PV", "nome": "Partido Verde", "principal": "#006600", "destaque": "#F2C500"}, {"numero": 44, "sigla": "UNIÃO", "nome": "União Brasil", "principal": "#0A6FB5", "destaque": "#E8B400"}, {"numero": 45, "sigla": "PSDB", "nome": "Partido da Social Democracia Brasileira", "principal": "#0F2BC5", "destaque": "#FFD200"}, {"numero": 50, "sigla": "PSOL", "nome": "Partido Socialismo e Liberdade", "principal": "#C41A23", "destaque": "#FFD200"}, {"numero": 55, "sigla": "PSD", "nome": "Partido Social Democrático", "principal": "#1F3B73", "destaque": "#FFA500"}, {"numero": 65, "sigla": "PCdoB", "nome": "Partido Comunista do Brasil", "principal": "#820000", "destaque": "#F2C500"}, {"numero": 70, "sigla": "AVANTE", "nome": "Avante", "principal": "#077A7A", "destaque": "#E8B400"}, {"numero": 77, "sigla": "SOLIDARIEDADE", "nome": "Solidariedade", "principal": "#1F3B73", "destaque": "#FF9C2B"}, {"numero": 80, "sigla": "UP", "nome": "Unidade Popular", "principal": "#1A1A1A", "destaque": "#D7261E"}];
+        let partidos = PARTIDOS_PADRAO;
+        function carregarPartidosCache() {
+            try { const c = JSON.parse(localStorage.getItem('okr_v38_partidos') || 'null'); if (Array.isArray(c) && c.length) partidos = c; } catch (e) { }
+        }
+        function renderizarSelectPartidos() {
+            const sel = document.getElementById('dir-partido-cores');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">— Escolha o partido para aplicar as cores —</option>' +
+                partidos.slice().sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR'))
+                    .map(p => `<option value="${esc(p.sigla)}">${esc(p.sigla)} — ${esc(p.nome)}${p.numero ? ` (${esc(p.numero)})` : ''}</option>`).join('');
+            sel.value = diretrizes.partidoSigla || '';
+            atualizarAmostraCores();
+        }
+        function atualizarAmostraCores() {
+            const a = document.querySelectorAll('#amostra-cores i');
+            if (a.length < 2) return;
+            a[0].style.background = document.getElementById('dir-cor1')?.value || DIR_PADRAO.corPrimaria;
+            a[1].style.background = document.getElementById('dir-cor2')?.value || DIR_PADRAO.corDestaque;
+        }
+        function aplicarCoresPartido(sigla) {
+            diretrizes.partidoSigla = sigla;
+            const p = partidos.find(x => x.sigla === sigla);
+            if (p) {
+                document.getElementById('dir-cor1').value = p.principal;
+                document.getElementById('dir-cor2').value = p.destaque;
+                const campoPartido = document.getElementById('dir-partido');
+                if (campoPartido && !campoPartido.value.trim()) campoPartido.value = p.nome === p.sigla ? p.nome : `${p.nome} (${p.sigla})`;
+            }
+            atualizarAmostraCores();
+        }
+        async function atualizarPartidosDaNuvem() {
+            try {
+                const d = await chamarApi({ action: 'partidos' });
+                if (Array.isArray(d.partidos) && d.partidos.length) {
+                    partidos = d.partidos;
+                    localStorage.setItem('okr_v38_partidos', JSON.stringify(partidos));
+                    renderizarSelectPartidos();
+                }
+            } catch (e) { /* mantém a lista padrão ou a do cache */ }
         }
 
         // --- Utilidades de texto ---
@@ -2104,12 +2159,14 @@ table.lista tr{break-inside:avoid;}
 
         // --- INICIALIZAÇÃO ---
         window.onload = () => {
+            carregarPartidosCache();
             carregarEstado(); // Carrega rápido do cache local primeiro
             atualizarInterfaceCompleta();
             
             // Se o usuário já estiver logado, busca os dados mais atualizados da nuvem em background
             if (localStorage.getItem('loggedUserEmail')) {
                 carregarDadosDoSheets(true); // Passando 'true' para não exibir alerta de sucesso ao carregar
+                atualizarPartidosDaNuvem();
             }
         };
     </script>
