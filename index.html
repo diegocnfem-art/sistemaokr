@@ -373,7 +373,7 @@
             <div class="header-left">
                 <div class="logo-area" onclick="document.getElementById('upload-logo').click()" title="Clique para enviar a logo">LOGO</div>
                 <div class="header-titles">
-                    <h1>Painel de OKRs <span class="versao">v3.8.0</span></h1>
+                    <h1>Painel de OKRs <span class="versao">v3.9.0</span></h1>
                     <div style="font-size:.82em;color:#666;">Planejamento Estratégico · Ciclo · Prestação de Contas</div>
                 </div>
             </div>
@@ -487,7 +487,7 @@
             <div class="card">
                 <div class="card-header"><h3>🎨 Identidade Visual do Documento</h3></div>
                 <div class="form-group">
-                    <label>Partido — aplicar cores sugeridas</label>
+                    <label>Paleta de cores — institucional ou do partido</label>
                     <div style="display:flex;gap:10px;align-items:center;">
                         <select id="dir-partido-cores" onchange="aplicarCoresPartido(this.value)" style="flex:1;"><option value="">— Escolha o partido para aplicar as cores —</option></select>
                         <span id="amostra-cores" class="amostra-cores"><i></i><i></i></span>
@@ -495,14 +495,21 @@
                     <div class="dica">As cores vêm da aba "Partidos" da planilha (editável). Depois de aplicar, você pode ajustar as cores abaixo.</div>
                 </div>
                 <div class="form-row">
-                    <div class="form-group"><label>Cor principal (do partido)</label><input type="color" id="dir-cor1" value="#0B2E59" class="input-cor" oninput="atualizarAmostraCores()"></div>
-                    <div class="form-group"><label>Cor de destaque</label><input type="color" id="dir-cor2" value="#C9A227" class="input-cor" oninput="atualizarAmostraCores()"></div>
+                    <div class="form-group"><label>Cor principal (do partido)</label><input type="color" id="dir-cor1" value="#286058" class="input-cor" oninput="atualizarAmostraCores()"></div>
+                    <div class="form-group"><label>Cor de destaque</label><input type="color" id="dir-cor2" value="#E8A018" class="input-cor" oninput="atualizarAmostraCores()"></div>
+                </div>
+                <div class="form-group">
+                    <label>Formato do documento</label>
+                    <select id="dir-orientacao">
+                        <option value="paisagem">Paisagem — estilo e-book (como o Plano Estratégico de Rondônia)</option>
+                        <option value="retrato">Retrato — folha A4 em pé</option>
+                    </select>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Moldura / plano de fundo</label>
                         <select id="dir-moldura-modo">
-                            <option value="auto">Moldura automática nas cores acima</option>
+                            <option value="auto">Faixas institucionais (cor principal + bandeira de Rondônia)</option>
                             <option value="imagem-moldura">Imagem enviada como moldura (PNG com centro transparente)</option>
                             <option value="imagem-fundo">Imagem enviada como plano de fundo suave</option>
                             <option value="nenhuma">Sem moldura</option>
@@ -663,7 +670,7 @@
         </div>
 
         <div class="rodape">
-            <strong>Painel de OKRs v3.8.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local · Plano Estratégico com identidade visual<br>
+            <strong>Painel de OKRs v3.9.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local · Plano Estratégico com identidade visual<br>
             Diretrizes → Fontes → SWOT → FOFA → OKR → Projeto (TAP) → KR → Check-in → Prestação<br>
             Curso de Assessoria Parlamentar 2027 | Natan Oliveira &amp; Equipe
         </div>
@@ -679,7 +686,7 @@
         let fontes = [];
         let swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
         let fofa = []; let dadosOKR = []; let projetos = []; let historicoCheckins = []; let nextId = 1;
-        const VERSION = '3.8.0';
+        const VERSION = '3.9.0';
         let selFOFA = { g1: [], g2: [], tipo: 'FO' }; let selOKR = { swot: [], fofa: [] };
         let krObjIdAtual = null; let projetoPrestacaoAtual = null;
         let ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
@@ -1520,9 +1527,9 @@
             nome: 'dir-nome', cargo: 'dir-cargo', partido: 'dir-partido', quadrienio: 'dir-quadrienio',
             casa: 'dir-casa', gabinete: 'dir-gabinete', apresentacao: 'dir-apresentacao', carta: 'dir-carta',
             conclusao: 'dir-conclusao', corPrimaria: 'dir-cor1', corDestaque: 'dir-cor2',
-            molduraModo: 'dir-moldura-modo', opacidade: 'dir-opacidade'
+            molduraModo: 'dir-moldura-modo', opacidade: 'dir-opacidade', orientacao: 'dir-orientacao'
         };
-        const DIR_PADRAO = { corPrimaria: '#0B2E59', corDestaque: '#C9A227', molduraModo: 'auto', opacidade: '12' };
+        const DIR_PADRAO = { corPrimaria: '#286058', corDestaque: '#E8A018', molduraModo: 'auto', opacidade: '12', orientacao: 'paisagem', casa: '' };
 
         function lerCamposDiretrizes() {
             for (const k in CAMPOS_DIR) {
@@ -1671,9 +1678,11 @@
         function renderizarSelectPartidos() {
             const sel = document.getElementById('dir-partido-cores');
             if (!sel) return;
-            sel.innerHTML = '<option value="">— Escolha o partido para aplicar as cores —</option>' +
+            sel.innerHTML = '<option value="">— Escolha uma paleta ou o partido —</option>' +
+                '<optgroup label="Paletas institucionais">' + PALETAS_INSTITUCIONAIS.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('') + '</optgroup>' +
+                '<optgroup label="Partidos (aba Partidos da planilha)">' +
                 partidos.slice().sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR'))
-                    .map(p => `<option value="${esc(p.sigla)}">${esc(p.sigla)} — ${esc(p.nome)}${p.numero ? ` (${esc(p.numero)})` : ''}</option>`).join('');
+                    .map(p => `<option value="${esc(p.sigla)}">${esc(p.sigla)} — ${esc(p.nome)}${p.numero ? ` (${esc(p.numero)})` : ''}</option>`).join('') + '</optgroup>';
             sel.value = diretrizes.partidoSigla || '';
             atualizarAmostraCores();
         }
@@ -1685,6 +1694,8 @@
         }
         function aplicarCoresPartido(sigla) {
             diretrizes.partidoSigla = sigla;
+            const inst = PALETAS_INSTITUCIONAIS.find(x => x.id === sigla);
+            if (inst) { document.getElementById('dir-cor1').value = inst.principal; document.getElementById('dir-cor2').value = inst.destaque; atualizarAmostraCores(); return; }
             const p = partidos.find(x => x.sigla === sigla);
             if (p) {
                 document.getElementById('dir-cor1').value = p.principal;
@@ -1769,154 +1780,212 @@
             el.focus();
         }
 
-        // --- Documento: Plano Estratégico ---
-        function cssPlano(p, a, opac) {
+        // --- Documento: Plano Estratégico (v3.9 — estilo e-book do Plano Estratégico de Rondônia + ALE-RO) ---
+        const PALETAS_INSTITUCIONAIS = [
+            { id: '__RO', nome: 'Rondônia — verde-petróleo e dourado (Plano Estadual)', principal: '#286058', destaque: '#E8A018' },
+            { id: '__ALERO', nome: 'ALE-RO — azul royal e dourado', principal: '#1B3A8A', destaque: '#D4A21A' }
+        ];
+        const ESTRELA_SVG = (cor, op) => `<svg viewBox="0 0 100 95" xmlns="http://www.w3.org/2000/svg"><polygon points="50,0 61.8,35.3 99,35.3 68.9,57.1 80.3,92.4 50,70.6 19.7,92.4 31.1,57.1 1,35.3 38.2,35.3" fill="${cor}" fill-opacity="${op}"/></svg>`;
+
+        function cssPlano(p, a, opac, o) {
+            const W = o.paisagem ? 297 : 210, H = o.paisagem ? 210 : 297;
+            const margemRodape = o.numeracao ? 11 : 0;
             return `
-@page{size:A4;margin:0;}
+@page{size:A4 ${o.paisagem ? 'landscape' : 'portrait'};margin:0 0 ${margemRodape}mm 0;
+  ${o.numeracao ? `@bottom-center{content:counter(page);background:${a};color:#fff;border-radius:50%;width:7.5mm;height:7.5mm;text-align:center;vertical-align:middle;font:700 8pt 'Poppins',sans-serif;margin-bottom:2.5mm;}` : ''}}
+@page capa{margin:0;@bottom-center{content:none;background:none;}}
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
-body{font-family:'Inter','Source Sans 3','Segoe UI',Tahoma,sans-serif;color:#222;font-size:9.6pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;--p:${p};--a:${a};--pd:color-mix(in srgb,var(--p) 70%,black);--pt:color-mix(in srgb,var(--p) 8%,white);--at:color-mix(in srgb,var(--a) 16%,white);}
-.serif{font-family:'Playfair Display','Lora',Georgia,serif;}
-/* moldura e fundo repetidos em todas as páginas */
-.mold{position:fixed;top:0;left:0;width:210mm;height:297mm;pointer-events:none;z-index:100;}
-.mold-img{background-size:100% 100%;background-repeat:no-repeat;}
-.mold-auto .l1{position:absolute;inset:8mm;border:1.4pt solid var(--p);}
-.mold-auto .l2{position:absolute;inset:9.6mm;border:.5pt solid var(--a);}
-.mold-auto .c{position:absolute;width:5mm;height:5mm;background:var(--a);}
-.mold-auto .tl{top:6.2mm;left:6.2mm;}.mold-auto .tr{top:6.2mm;right:6.2mm;}.mold-auto .bl{bottom:6.2mm;left:6.2mm;}.mold-auto .br{bottom:6.2mm;right:6.2mm;}
-.fundo{position:fixed;top:0;left:0;width:210mm;height:297mm;background-size:cover;background-position:center;opacity:${opac};z-index:0;}
-/* capa */
-.capa{position:relative;width:210mm;height:297mm;overflow:hidden;break-after:page;z-index:1;color:#fff;background:linear-gradient(165deg,var(--p) 0%,var(--pd) 100%);}
-.capa .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;}
-.capa .bgimg::after{content:'';position:absolute;inset:0;background:linear-gradient(170deg,color-mix(in srgb,var(--p) 82%,transparent),color-mix(in srgb,var(--pd) 94%,transparent));}
-.capa svg.orn{position:absolute;inset:0;width:100%;height:100%;}
-.capa .conteudo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24mm 22mm 20mm;}
-.capa .topo{display:flex;flex-direction:column;align-items:center;gap:3mm;}
-.capa .topo img{max-height:18mm;max-width:50mm;object-fit:contain;}
-.capa .casa{font-size:8.5pt;letter-spacing:.28em;text-transform:uppercase;opacity:.9;}
-.capa .filete{width:28mm;height:1.2pt;background:var(--a);margin:5mm auto 0;}
-.capa .kicker{margin-top:14mm;font-size:9pt;letter-spacing:.42em;text-transform:uppercase;color:var(--a);font-weight:600;}
-.capa h1{font-family:'Playfair Display','Lora',Georgia,serif;font-weight:700;font-size:38pt;line-height:1.05;margin:3mm 0 0;}
-.capa .quad{font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:14pt;margin-top:3mm;opacity:.95;}
-.capa .foto{margin-top:12mm;position:relative;width:52mm;height:69.3mm;}
-.capa .foto::before{content:'';position:absolute;inset:-3.2mm;border:.8pt solid var(--a);}
-.capa .foto .img{position:absolute;inset:0;background:#fff center/cover no-repeat;border:2mm solid #fff;box-shadow:0 3mm 8mm rgba(0,0,0,.35);}
-.capa .foto .iniciais{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:2mm solid #fff;background:var(--a);color:var(--pd);font-family:'Playfair Display',Georgia,serif;font-size:34pt;font-weight:700;}
-.capa .nome{font-family:'Playfair Display','Lora',Georgia,serif;font-size:24pt;font-weight:700;margin-top:10mm;line-height:1.15;}
-.capa .cargo{font-size:8.8pt;letter-spacing:.22em;text-transform:uppercase;margin-top:2.5mm;color:var(--a);font-weight:600;}
-.capa .lema{font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:13pt;margin-top:7mm;max-width:140mm;}
-.capa .lema::before{content:'“';color:var(--a);margin-right:1mm;}.capa .lema::after{content:'”';color:var(--a);margin-left:1mm;}
-.capa .rodape-capa{margin-top:auto;font-size:8pt;letter-spacing:.08em;opacity:.85;}
-.capa .rodape-capa b{color:var(--a);font-weight:600;}
-.capa.clara{color:var(--p);background:#fff;}
-.capa.clara .cargo,.capa.clara .kicker{color:var(--pd);}
-.capa.clara .foto .img{box-shadow:0 2mm 6mm rgba(0,0,0,.18);}
-/* folhas internas */
+body{font-family:'Lato','Source Sans 3','Segoe UI',sans-serif;color:#2b2b2b;font-size:9.8pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;
+  --p:${p};--a:${a};--pd:color-mix(in srgb,var(--p) 72%,black);--pm:color-mix(in srgb,var(--p) 52%,white);--pt:color-mix(in srgb,var(--p) 9%,white);
+  --at:color-mix(in srgb,var(--a) 28%,white);--cinza:#E6E8E5;--W:${W}mm;--H:${H}mm;}
+h1,h2,h3,h4,.pop{font-family:'Poppins','Segoe UI',sans-serif;}
+/* faixas institucionais (topo de todas as páginas internas) */
+.faixa{position:fixed;top:0;left:0;width:100%;z-index:50;pointer-events:none;}
+.faixa .f1{height:3.6mm;background:var(--p);}
+.faixa .f2{height:1.1mm;background:linear-gradient(90deg,#1D3C8F 0 33.3%,#0C8F44 33.3% 66.6%,#F2C200 66.6%);}
+.mold-img{position:fixed;top:0;left:0;width:100%;height:calc(var(--H) - ${margemRodape}mm);background-size:100% 100%;z-index:60;pointer-events:none;}
+.fundo{position:fixed;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;opacity:${opac};z-index:0;}
+/* ========== CAPA ========== */
+.capa{page:capa;position:relative;width:var(--W);height:var(--H);overflow:hidden;break-after:page;background:#fff;z-index:70;}
+.capa .painel{position:absolute;left:0;top:0;background:var(--p);overflow:hidden;}
+.capa.pais .painel{width:63%;height:100%;border-radius:0 0 95mm 0;}
+.capa.ret .painel{width:100%;height:60%;border-radius:0 0 110mm 0;}
+.capa .painel .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;mix-blend-mode:luminosity;}
+.capa .estrela{position:absolute;width:115mm;left:-30mm;bottom:-22mm;transform:rotate(-12deg);}
+.capa.ret .estrela{width:100mm;left:-22mm;bottom:-18mm;}
+.capa .txt{position:absolute;color:#fff;}
+.capa.pais .txt{left:18mm;top:24mm;width:150mm;}
+.capa.ret .txt{left:18mm;top:26mm;width:170mm;}
+.capa .casa{font-family:'Poppins',sans-serif;font-size:7.6pt;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-bottom:9mm;display:flex;align-items:center;gap:3mm;}
+.capa .casa img{height:11mm;max-width:28mm;object-fit:contain;background:#fff;border-radius:2mm;padding:1mm;}
+.capa h1{font-size:30pt;line-height:1.08;margin:0;font-weight:700;}
+.capa h1 span{display:block;font-weight:400;font-size:20pt;margin-top:1.5mm;}
+.capa .barra{width:34mm;height:1.8mm;border-radius:1mm;background:var(--a);margin:7mm 0 5mm;}
+.capa .anos{font-family:'Poppins',sans-serif;font-weight:700;font-size:19pt;}
+.capa .quem{margin-top:13mm;}
+.capa .quem .nm{font-family:'Poppins',sans-serif;font-size:17pt;font-weight:700;line-height:1.15;}
+.capa .quem .cg{font-family:'Poppins',sans-serif;font-size:8pt;letter-spacing:.18em;text-transform:uppercase;color:var(--a);margin-top:1.5mm;font-weight:600;}
+.capa .quem .lm{font-style:italic;font-size:10.5pt;margin-top:4mm;opacity:.95;}
+.capa .donut{position:absolute;border-radius:50%;background:conic-gradient(var(--a) 0 52%,color-mix(in srgb,var(--p) 80%,white) 52% 100%);box-shadow:0 0 0 5mm #fff;}
+.capa.pais .donut{width:128mm;height:128mm;right:22mm;top:40mm;}
+.capa.ret .donut{width:120mm;height:120mm;right:16mm;top:118mm;}
+.capa .donut .foto{position:absolute;inset:17mm;border-radius:50%;background:#fff center 22%/cover no-repeat;box-shadow:0 0 0 3.2mm #fff;}
+.capa .donut .ini{position:absolute;inset:17mm;border-radius:50%;background:var(--pt);display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:40pt;color:var(--p);box-shadow:0 0 0 3.2mm #fff;}
+.capa .bola{position:absolute;border-radius:50%;}
+.capa .b1{width:13mm;height:13mm;background:var(--a);}
+.capa .b2{width:19mm;height:19mm;background:color-mix(in srgb,var(--p) 85%,white);}
+.capa.pais .b1{left:150mm;bottom:22mm;}.capa.pais .b2{right:18mm;top:146mm;}
+.capa.ret .b1{left:22mm;bottom:26mm;}.capa.ret .b2{right:20mm;top:222mm;}
+.capa .tri{position:absolute;left:0;right:0;bottom:0;height:2.4mm;background:linear-gradient(90deg,#1D3C8F 0 33.3%,#0C8F44 33.3% 66.6%,#F2C200 66.6%);}
+.capa .data{position:absolute;right:18mm;bottom:8mm;font-size:7.6pt;color:#777;letter-spacing:.06em;}
+.capa.ret .data{left:18mm;right:auto;}
+.capa.clara .painel{background:transparent;}
+.capa.clara .txt{color:var(--p);}
+/* ========== FOLHAS INTERNAS ========== */
 table.folha{width:100%;border-collapse:collapse;position:relative;z-index:1;}
-table.folha>thead>tr>td,table.folha>tfoot>tr>td,table.folha>tbody>tr>td{padding:0 21mm;vertical-align:top;}
+table.folha>thead>tr>td,table.folha>tfoot>tr>td,table.folha>tbody>tr>td{padding:0 ${o.paisagem ? 18 : 17}mm;vertical-align:top;}
 tr.cap+tr.cap{break-before:page;}
-.cab{height:24mm;display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:2.2mm;border-bottom:.6pt solid color-mix(in srgb,var(--p) 35%,white);font-size:7.4pt;color:#666;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7mm;}
-.cab .esq{display:flex;align-items:center;gap:2.5mm;color:var(--p);font-weight:600;}
-.cab img{height:6.5mm;max-width:22mm;object-fit:contain;}
-.rod-esp{height:24mm;}
-.rod{position:fixed;left:21mm;right:21mm;bottom:13mm;z-index:0;display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;padding-top:2.2mm;border-top:.6pt solid color-mix(in srgb,var(--p) 35%,white);font-size:7.2pt;color:#777;}
-.rod .dir{color:var(--p);font-style:italic;font-family:'Playfair Display',Georgia,serif;font-size:8pt;}
-.cap-titulo{display:flex;align-items:flex-end;gap:4mm;margin:2mm 0 6mm;break-after:avoid;}
-.cap-num{font-family:'Playfair Display',Georgia,serif;font-size:34pt;line-height:.9;color:var(--a);font-weight:700;}
-.cap-kicker{font-size:7.4pt;letter-spacing:.3em;text-transform:uppercase;color:#888;}
-.cap-titulo h2{font-family:'Playfair Display','Lora',Georgia,serif;color:var(--p);font-size:21pt;line-height:1.1;margin:.5mm 0 0;font-weight:700;}
-
-.sub-titulo{font-family:'Playfair Display','Lora',Georgia,serif;color:var(--p);font-size:13.5pt;margin:7mm 0 3mm;padding-bottom:1.5mm;border-bottom:1.2pt solid var(--a);display:inline-block;break-after:avoid;}
+.cab{height:15.5mm;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:1.6mm;font-family:'Poppins',sans-serif;font-size:6.6pt;letter-spacing:.14em;text-transform:uppercase;color:#8a8f8b;margin-bottom:4mm;}
+.cab b{color:var(--p);font-weight:600;}
+.cab img{height:6mm;max-width:20mm;object-fit:contain;vertical-align:middle;margin-right:2mm;}
+.rod-esp{height:${o.numeracao ? 3 : 12}mm;}
+.tit{display:flex;align-items:center;gap:3.5mm;margin:1mm 0 6mm;break-after:avoid;}
+.tit .bv{width:2.4mm;height:13mm;border-radius:1.2mm;background:var(--a);flex-shrink:0;}
+.tit h2{margin:0;font-size:22pt;line-height:1.1;color:var(--p);font-weight:400;}
+.tit h2 b{color:var(--a);font-weight:700;}
+.tit .num{font-family:'Poppins',sans-serif;font-size:8pt;font-weight:700;color:#fff;background:var(--p);border-radius:3mm;padding:.6mm 2.4mm;margin-left:1mm;align-self:center;}
+.sub{font-family:'Poppins',sans-serif;color:var(--p);font-size:11.5pt;font-weight:600;margin:6mm 0 2.5mm;break-after:avoid;}
+.sub b{color:var(--a);}
 .texto p{margin:0 0 3mm;text-align:justify;hyphens:auto;}
-.texto.capitular>p:first-child::first-letter{font-family:'Playfair Display',Georgia,serif;float:left;font-size:34pt;line-height:.85;padding:1.2mm 2mm 0 0;color:var(--p);font-weight:700;}
-.apres{display:flow-root;}
-.apres .retrato{float:right;width:38mm;margin:0 0 4mm 7mm;text-align:center;}
-.apres .retrato .img{width:38mm;height:50.7mm;background:center/cover no-repeat;border:1.4mm solid #fff;outline:.6pt solid var(--a);outline-offset:1mm;box-shadow:0 1.5mm 4mm rgba(0,0,0,.15);}
-.apres .retrato .leg{font-size:7.4pt;color:#555;margin-top:3mm;line-height:1.35;}
-.apres .retrato .leg b{display:block;color:var(--p);font-size:8.4pt;font-family:'Playfair Display',Georgia,serif;}
-.mv{display:grid;grid-template-columns:1fr 1fr;gap:5mm;break-inside:avoid;}
-.mv .bloco{background:color-mix(in srgb,var(--pt) 88%,transparent);border-top:2.2pt solid var(--p);padding:4.5mm 5mm;}
-.mv .bloco h4{margin:0 0 2mm;font-size:7.6pt;letter-spacing:.28em;text-transform:uppercase;color:var(--p);}
-.mv .bloco p{margin:0;font-family:'Playfair Display','Lora',Georgia,serif;font-size:11pt;line-height:1.45;color:#222;}
-.valores{display:flex;flex-wrap:wrap;gap:2.5mm;margin-top:1mm;}
-.valores span{border:.8pt solid var(--a);background:color-mix(in srgb,var(--at) 85%,transparent);color:var(--pd);padding:1.5mm 4mm;border-radius:10mm;font-weight:600;font-size:8.8pt;}
-.lema-faixa{margin-top:7mm;background:var(--p);color:#fff;padding:6mm 8mm;text-align:center;font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:15pt;break-inside:avoid;position:relative;}
-.lema-faixa small{display:block;font-family:'Inter',sans-serif;font-style:normal;font-size:7pt;letter-spacing:.32em;text-transform:uppercase;color:var(--a);margin-bottom:1.5mm;}
-/* carta */
-.carta{position:relative;}
-.carta .aspas{position:absolute;top:-6mm;right:0;font-family:'Playfair Display',Georgia,serif;font-size:110pt;line-height:1;color:color-mix(in srgb,var(--a) 45%,white);}
-.carta .corpo{font-family:'Lora','Playfair Display',Georgia,serif;font-size:10.8pt;line-height:1.7;color:#2a2a2a;position:relative;}
-.carta .corpo p{margin:0 0 3.6mm;text-align:justify;}
-.carta .assin{display:flex;align-items:center;gap:5mm;margin-top:9mm;break-inside:avoid;}
-.carta .assin .mini{width:17mm;height:17mm;border-radius:50%;background:center 20%/cover no-repeat;border:.8pt solid var(--a);flex-shrink:0;}
-.carta .assin .fecho{font-family:'Lora',Georgia,serif;font-style:italic;color:#555;font-size:10pt;}
-.carta .assin .nm{font-family:'Playfair Display',Georgia,serif;font-size:15pt;color:var(--p);font-weight:700;line-height:1.2;}
-.carta .assin .cg{font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:#777;}
-/* SWOT */
-.eixo{font-size:7.2pt;letter-spacing:.3em;text-transform:uppercase;color:#888;margin:3mm 0 1.6mm;display:flex;align-items:center;gap:3mm;}
-.eixo::after{content:'';flex:1;height:.5pt;background:#ccc;}
-.swot{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
-.sw{background:rgba(255,255,255,.94);border:.6pt solid #ddd;break-inside:avoid;}
-.sw .h{display:flex;align-items:center;gap:2.5mm;padding:2.6mm 4mm;color:#fff;font-weight:700;font-size:9.4pt;letter-spacing:.04em;}
-.sw .h .lt{width:6.5mm;height:6.5mm;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:10pt;}
-.sw ul{list-style:none;margin:0;padding:3mm 4mm 3.5mm;}
-.sw li{display:flex;gap:2mm;padding:1.3mm 0;border-bottom:.4pt dotted #ddd;font-size:8.8pt;}
-.sw li:last-child{border-bottom:0;}
-.cod{flex-shrink:0;font-size:7pt;font-weight:700;padding:.4mm 1.6mm;border-radius:1mm;height:fit-content;margin-top:.5mm;}
-.sw.f .h{background:#0B7A52;}.sw.f .cod{background:#e2f3ec;color:#0B7A52;}
-.sw.w .h{background:#B83241;}.sw.w .cod{background:#f8e3e5;color:#B83241;}
-.sw.o .h{background:#1F5FA0;}.sw.o .cod{background:#e2ecf6;color:#1F5FA0;}
-.sw.a .h{background:#B66A0B;}.sw.a .cod{background:#f7ecdc;color:#B66A0B;}
+.duas{display:grid;grid-template-columns:${o.paisagem ? '1.55fr 1fr' : '1fr'};gap:${o.paisagem ? 12 : 6}mm;align-items:start;}
 .vazio{color:#999;font-style:italic;font-size:8.6pt;}
-/* FOFA */
-.fofa{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
-.ff{background:rgba(255,255,255,.94);border:.6pt solid #ddd;border-left:2.4pt solid var(--p);padding:3.5mm 4.5mm;break-inside:avoid;}
-.ff .t{display:flex;align-items:baseline;gap:2mm;}
-.ff .t b{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--p);}
-.ff .t span{font-size:8.6pt;font-weight:600;color:#333;}
-.ff .d{font-size:7.6pt;color:#888;margin:.5mm 0 2mm;}
-.ff .e{padding:1.8mm 0;border-top:.4pt dotted #ddd;font-size:8.8pt;}
-.ff .e .codes{display:inline-flex;gap:1mm;margin-right:1.5mm;vertical-align:1px;}
-.ff .e .codes i{font-style:normal;font-size:6.8pt;font-weight:700;background:var(--pt);color:var(--p);padding:.2mm 1.4mm;border-radius:1mm;}
-/* OKRs */
-.obj{background:rgba(255,255,255,.95);border:.6pt solid #ddd;border-top:2.6pt solid var(--p);padding:4.5mm 5mm 4mm;margin-bottom:5mm;break-inside:avoid;}
-.obj .topo-obj{display:flex;justify-content:space-between;gap:5mm;align-items:flex-start;}
-.obj .kick{font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:var(--a);font-weight:700;filter:brightness(.8);}
-.obj h3{font-family:'Playfair Display','Lora',Georgia,serif;font-size:13.5pt;color:var(--p);margin:.8mm 0 0;line-height:1.25;}
-.obj .pct{text-align:right;flex-shrink:0;}
-.obj .pct b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:20pt;line-height:1;color:var(--p);}
-.obj .pct small{font-size:6.8pt;letter-spacing:.18em;text-transform:uppercase;color:#888;}
-.obj .end{margin-top:2.5mm;font-size:7.8pt;color:#555;}
-.obj .end i{font-style:normal;display:inline-block;background:#f2f2f2;border-radius:1mm;padding:.3mm 1.6mm;margin:.6mm .8mm .6mm 0;}
-table.kr{width:100%;border-collapse:collapse;margin-top:3.5mm;font-size:8.6pt;}
-table.kr th{font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;color:#888;font-weight:600;text-align:left;padding:1.4mm 2mm;border-bottom:.8pt solid var(--p);}
-table.kr td{padding:2.2mm 2mm;border-bottom:.4pt solid #e6e6e6;vertical-align:middle;}
-table.kr tr:last-child td{border-bottom:0;}
-.tipo{font-size:7.4pt;color:#666;white-space:nowrap;}
-.barra{display:flex;align-items:center;gap:2mm;}
-.barra .trilho{flex:1;height:2.6mm;background:#ececec;border-radius:2mm;overflow:hidden;min-width:18mm;}
-.barra .enchido{height:100%;border-radius:2mm;}
-.barra b{font-size:8pt;width:9mm;text-align:right;}
-.ok{background:#0B7A52;}.med{background:#D98A0B;}.baixo{background:#C2414F;}
+/* círculo decorativo com foto */
+.circ{position:relative;margin:${o.paisagem ? '2mm auto 0' : '4mm auto 0'};width:${o.paisagem ? 92 : 78}mm;height:${o.paisagem ? 92 : 78}mm;}
+.circ .anel{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--p) 0 60%,var(--a) 60% 100%);}
+.circ .ft{position:absolute;inset:9mm;border-radius:50%;background:var(--pt) center 22%/cover no-repeat;box-shadow:0 0 0 2.4mm #fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:30pt;font-weight:700;color:var(--p);}
+.circ .bl{position:absolute;width:13mm;height:13mm;border-radius:50%;background:var(--a);left:-2mm;bottom:6mm;box-shadow:0 0 0 1.6mm #fff;}
+.circ .bl2{position:absolute;width:9mm;height:9mm;border-radius:50%;background:var(--pm);right:2mm;top:2mm;box-shadow:0 0 0 1.4mm #fff;}
+.legenda{text-align:center;margin-top:5mm;font-size:8pt;color:#666;line-height:1.35;}
+.legenda b{display:block;font-family:'Poppins',sans-serif;color:var(--p);font-size:10.5pt;}
+/* sumário */
+.sumario{background:var(--cinza);padding:7mm 9mm;border-radius:1mm;}
+.sumario div{display:flex;align-items:baseline;gap:3mm;padding:2.1mm 0;border-bottom:.4pt solid #cfd3cf;font-weight:700;font-style:italic;font-size:10pt;}
+.sumario div:last-child{border-bottom:0;}
+.sumario div i{font-style:normal;font-family:'Poppins',sans-serif;color:var(--a);font-size:9pt;width:8mm;}
+.sumario div small{margin-left:auto;font-weight:400;font-style:normal;color:#777;font-size:8pt;}
+.circ-sum{position:relative;width:96mm;height:96mm;margin:6mm auto 0;border-radius:50%;background:var(--p);overflow:hidden;box-shadow:0 0 0 4mm #fff,0 0 0 4.8mm var(--a);}
+.circ-sum svg{position:absolute;width:70mm;left:13mm;top:14mm;}
+.circ-sum .q{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:12mm;}
+.circ-sum .q b{font-family:'Poppins',sans-serif;font-size:22pt;line-height:1;}
+.circ-sum .q span{font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:var(--a);margin-top:2mm;}
+/* identidade */
+.mvv{display:grid;grid-template-columns:${o.paisagem ? '1fr 1fr 1fr' : '1fr'};gap:5mm;break-inside:avoid;}
+.mvv .c{background:var(--pt);border-radius:1.5mm;padding:6mm 6mm 5mm;position:relative;overflow:hidden;}
+.mvv .c::after{content:'';position:absolute;right:-9mm;bottom:-9mm;width:26mm;height:26mm;border-radius:50%;background:color-mix(in srgb,var(--p) 10%,transparent);}
+.mvv .ic{width:11mm;height:11mm;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:11pt;margin-bottom:3mm;}
+.mvv .c:nth-child(2) .ic{background:var(--a);}
+.mvv h4{margin:0 0 2mm;font-size:12pt;color:var(--p);}
+.mvv h4 b{color:var(--a);}
+.mvv p{margin:0;font-style:italic;font-size:10pt;line-height:1.5;position:relative;z-index:1;}
+.valores{display:flex;flex-wrap:wrap;gap:2mm;position:relative;z-index:1;}
+.valores span{background:#fff;border:.8pt solid var(--a);color:var(--pd);padding:1.2mm 3.4mm;border-radius:10mm;font-weight:700;font-size:8.6pt;}
+.lema{margin-top:7mm;display:flex;align-items:center;gap:6mm;background:var(--p);color:#fff;border-radius:0 30mm 30mm 0;padding:6mm 10mm;break-inside:avoid;}
+.lema .aspas{font-family:'Poppins',sans-serif;font-size:42pt;line-height:.6;color:var(--a);font-weight:700;}
+.lema small{display:block;font-family:'Poppins',sans-serif;font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:var(--a);margin-bottom:1mm;}
+.lema div{font-family:'Poppins',sans-serif;font-size:14pt;font-weight:500;}
+/* carta */
+.carta .corpo{font-size:10.4pt;line-height:1.7;}
+.carta .corpo p{margin:0 0 3.4mm;text-align:justify;}
+.carta .corpo p:first-child{font-family:'Poppins',sans-serif;font-weight:600;color:var(--p);}
+.assin{margin-top:7mm;display:flex;align-items:center;gap:4mm;break-inside:avoid;}
+.assin .mini{width:16mm;height:16mm;border-radius:50%;background:var(--pt) center 20%/cover no-repeat;box-shadow:0 0 0 1pt var(--a);}
+.assin .fe{font-style:italic;color:#666;font-size:9pt;}
+.assin .nm{font-family:'Poppins',sans-serif;font-weight:700;font-size:13pt;color:var(--p);line-height:1.2;}
+.assin .cg{font-size:7.4pt;letter-spacing:.16em;text-transform:uppercase;color:#888;}
+.citacao{background:var(--pt);border-left:2.4mm solid var(--a);padding:7mm 8mm;border-radius:0 2mm 2mm 0;font-style:italic;font-size:11pt;color:var(--pd);line-height:1.55;}
+.citacao::before{content:'“';display:block;font-family:'Poppins',sans-serif;font-style:normal;font-size:40pt;line-height:.5;color:var(--a);margin-bottom:3mm;}
+/* matriz FOFA (SWOT) */
+table.fofa{width:100%;border-collapse:separate;border-spacing:1.2mm 0;font-size:8.8pt;margin:0 -1.2mm;}
+table.fofa caption{background:var(--cinza);font-weight:700;font-style:italic;padding:2.2mm;font-size:10pt;margin:0 1.2mm 1.2mm;}
+table.fofa th{font-family:'Poppins',sans-serif;font-weight:600;font-size:9pt;padding:2mm;color:#fff;text-align:center;}
+table.fofa td{vertical-align:top;padding:3mm 4mm 3.5mm;}
+table.fofa tr.r1 th.f{background:var(--p);}table.fofa tr.r1 th.w{background:var(--a);}
+table.fofa td.f{background:var(--pm);}table.fofa td.w{background:var(--at);}
+table.fofa tr.r2 th{background:#AEB3AF;color:#fff;}
+table.fofa td.o,table.fofa td.am{background:var(--cinza);}
+table.fofa tr.esp td{height:3mm;padding:0;background:none;}
+table.fofa ul{margin:0;padding-left:4mm;}
+table.fofa li{margin:.6mm 0;font-style:italic;}
+table.fofa li b{font-style:normal;font-family:'Poppins',sans-serif;font-size:7pt;color:var(--pd);margin-right:1mm;}
+.cruz{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
+.cz{border-radius:1.5mm;overflow:hidden;break-inside:avoid;background:#fff;border:.5pt solid #dde0dc;}
+.cz .h{display:flex;align-items:center;gap:2.5mm;padding:2.4mm 4mm;background:var(--pt);}
+.cz .h b{font-family:'Poppins',sans-serif;background:var(--p);color:#fff;border-radius:1mm;padding:.4mm 2mm;font-size:8.6pt;}
+.cz:nth-child(2) .h b,.cz:nth-child(3) .h b{background:var(--a);}
+.cz .h span{font-family:'Poppins',sans-serif;font-weight:600;color:var(--p);font-size:9.4pt;}
+.cz .h small{margin-left:auto;color:#888;font-size:7.4pt;font-style:italic;}
+.cz .e{padding:2.2mm 4mm;border-top:.4pt dotted #ccc;font-size:8.8pt;}
+.cz .e:first-of-type{border-top:0;}
+.cz .e i{font-style:normal;font-family:'Poppins',sans-serif;font-size:6.8pt;font-weight:600;background:var(--at);color:var(--pd);border-radius:1mm;padding:.2mm 1.3mm;margin-right:.8mm;}
+/* objetivos e resultados-chave */
+.objs{display:grid;grid-template-columns:${o.paisagem ? '1fr 1fr' : '1fr'};gap:5mm;}
+.ob{break-inside:avoid;border-radius:1.5mm;background:#fff;border:.5pt solid #dde0dc;overflow:hidden;}
+.ob .h{display:flex;gap:3.5mm;align-items:flex-start;padding:4mm 4.5mm 3mm;}
+.ob .n{flex-shrink:0;width:10mm;height:10mm;border-radius:2mm;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:12pt;}
+.ob .h .k{font-size:6.8pt;letter-spacing:.22em;text-transform:uppercase;color:#999;font-family:'Poppins',sans-serif;}
+.ob h3{margin:.4mm 0 0;font-size:11.5pt;line-height:1.25;color:var(--a);filter:brightness(.88);font-weight:600;}
+.ob .pc{margin-left:auto;flex-shrink:0;width:17mm;height:17mm;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.ob .pc span{width:12.4mm;height:12.4mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:700;font-size:8.6pt;color:var(--p);}
+.ob .sw{padding:0 4.5mm 2mm 18mm;font-size:7.6pt;color:#666;}
+.ob .sw i{font-style:normal;background:var(--cinza);border-radius:1mm;padding:.2mm 1.4mm;margin:.4mm .6mm .4mm 0;display:inline-block;}
+.ob .res{background:var(--pt);padding:2.5mm 4.5mm 3.5mm;}
+.ob .res .rt{font-family:'Poppins',sans-serif;font-size:8pt;font-weight:600;color:var(--p);margin-bottom:1mm;}
+.kr{display:grid;grid-template-columns:1fr 30mm;gap:1mm 4mm;align-items:center;padding:1.6mm 0;border-top:.4pt solid color-mix(in srgb,var(--p) 18%,white);}
+.kr:first-of-type{border-top:0;}
+.kr .d{font-size:8.8pt;}
+.kr .m{grid-column:1;font-size:7.4pt;color:#666;}
+.kr .m b{color:var(--pd);}
+.kr .bar{grid-column:2;grid-row:1 / span 2;}
+.trilho{height:2.6mm;background:#fff;border-radius:2mm;overflow:hidden;box-shadow:inset 0 0 0 .4pt #ccd;}
+.ench{height:100%;border-radius:2mm;}
+.bar b{display:block;text-align:right;font-family:'Poppins',sans-serif;font-size:7.6pt;margin-top:.6mm;color:var(--pd);}
+.ok{background:#1E8A5A;}.med{background:#E39A12;}.baixo{background:#C8424F;}
 /* projetos */
-table.lista{width:100%;border-collapse:collapse;font-size:8.6pt;background:rgba(255,255,255,.95);}
-table.lista th{background:var(--p);color:#fff;text-align:left;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;padding:2.2mm 3mm;font-weight:600;}
-table.lista td{padding:2.4mm 3mm;border-bottom:.4pt solid #e3e3e3;vertical-align:top;}
-table.lista tr:nth-child(even) td{background:color-mix(in srgb,var(--pt) 60%,white);}
+table.lista{width:100%;border-collapse:collapse;font-size:8.8pt;}
+table.lista th{background:var(--p);color:#fff;text-align:left;font-family:'Poppins',sans-serif;font-weight:600;font-size:7.8pt;padding:2.4mm 3mm;}
+table.lista th:first-child{border-radius:1.5mm 0 0 0;}table.lista th:last-child{border-radius:0 1.5mm 0 0;}
+table.lista td{padding:2.6mm 3mm;border-bottom:.4pt solid #dfe2de;vertical-align:top;background:#fff;}
+table.lista tr:nth-child(even) td{background:var(--pt);}
 table.lista tr{break-inside:avoid;}
 .pill{display:inline-block;font-size:7pt;font-weight:700;padding:.5mm 2.4mm;border-radius:5mm;white-space:nowrap;}
-.pill.executando{background:#fff1d6;color:#8a5a00;}.pill.concluido{background:#dcf1e7;color:#0B7A52;}.pill.cancelado{background:#f8e0e3;color:#B83241;}
+.pill.executando{background:#FFF0CC;color:#8A5A00;}.pill.concluido{background:#D9F0E5;color:#11714A;}.pill.cancelado{background:#F8DFE2;color:#A8323F;}
 .fontes{margin:0;padding-left:5mm;font-size:8.6pt;}.fontes li{margin:1mm 0;}.fontes a{color:var(--p);word-break:break-all;}
-/* conclusão */
-.numeros{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm;margin:6mm 0 2mm;break-inside:avoid;}
-.numeros div{background:var(--p);color:#fff;text-align:center;padding:3.5mm 1mm 3mm;}
-.numeros b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:19pt;line-height:1.05;color:#fff;}
-.numeros span{display:block;font-size:6.4pt;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-top:1mm;line-height:1.25;}
-.assinaturas{display:flex;gap:16mm;margin-top:22mm;break-inside:avoid;}
-.assinaturas div{flex:1;text-align:center;border-top:.8pt solid #333;padding-top:2mm;}
-.assinaturas b{display:block;font-family:'Playfair Display',Georgia,serif;color:var(--p);font-size:10.5pt;}
-.assinaturas span{font-size:7.4pt;letter-spacing:.16em;text-transform:uppercase;color:#777;}
-.nota-final{text-align:center;font-size:7pt;color:#999;margin-top:9mm;}
+/* considerações finais */
+.anel-prog{position:relative;width:${o.paisagem ? 78 : 66}mm;height:${o.paisagem ? 78 : 66}mm;margin:2mm auto 0;border-radius:50%;}
+.anel-prog .in{position:absolute;inset:9mm;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.anel-prog b{font-family:'Poppins',sans-serif;font-size:24pt;color:var(--p);line-height:1;}
+.anel-prog span{font-size:7pt;letter-spacing:.18em;text-transform:uppercase;color:#888;margin-top:1.5mm;}
+.numeros{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm;margin-top:6mm;break-inside:avoid;}
+.numeros div{background:var(--pt);border-top:1.4mm solid var(--p);text-align:center;padding:3mm 1mm;border-radius:0 0 1.5mm 1.5mm;}
+.numeros div:nth-child(even){border-top-color:var(--a);}
+.numeros b{display:block;font-family:'Poppins',sans-serif;font-size:17pt;line-height:1.05;color:var(--p);}
+.numeros span{display:block;font-size:6.6pt;letter-spacing:.08em;text-transform:uppercase;color:#666;margin-top:.8mm;}
+.assinaturas{display:flex;gap:18mm;margin-top:${o.paisagem ? 16 : 22}mm;break-inside:avoid;}
+.assinaturas div{flex:1;text-align:center;border-top:.8pt solid #444;padding-top:2mm;}
+.assinaturas b{display:block;font-family:'Poppins',sans-serif;color:var(--p);font-size:10pt;}
+.assinaturas span{font-size:7.2pt;letter-spacing:.14em;text-transform:uppercase;color:#777;}
+/* contracapa */
+.contra{page:capa;position:relative;width:var(--W);height:var(--H);overflow:hidden;break-before:page;background:#fff;z-index:70;}
+.contra .bloco{position:absolute;left:0;right:0;bottom:0;height:42%;background:var(--p);border-radius:80mm 0 0 0;overflow:hidden;}
+.contra .bloco .estrela{position:absolute;width:90mm;left:-14mm;bottom:-26mm;transform:rotate(-12deg);}
+.contra .id{position:absolute;left:0;right:0;top:28%;text-align:center;}
+.contra .id img{max-height:24mm;max-width:60mm;object-fit:contain;display:block;margin:0 auto 4mm;}
+.contra .id .c{font-family:'Poppins',sans-serif;font-weight:700;color:var(--p);font-size:13pt;letter-spacing:.06em;text-transform:uppercase;}
+.contra .id .g{color:#666;font-size:9pt;margin-top:1.5mm;}
+.contra .id .lm{font-family:'Poppins',sans-serif;color:var(--a);font-weight:600;font-size:11pt;margin-top:5mm;}
+.contra .nota{position:absolute;right:14mm;bottom:9mm;color:rgba(255,255,255,.8);font-size:7pt;text-align:right;line-height:1.5;}
+.contra .tri{position:absolute;left:0;right:0;bottom:0;height:2.4mm;background:linear-gradient(90deg,#1D3C8F 0 33.3%,#0C8F44 33.3% 66.6%,#F2C200 66.6%);z-index:2;}
 `;
         }
 
@@ -1934,10 +2003,13 @@ table.lista tr{break-inside:avoid;}
             const opac = Math.min(40, Math.max(4, parseInt(d.opacidade) || 12)) / 100;
             let modo = d.molduraModo || 'auto';
             if ((modo === 'imagem-moldura' || modo === 'imagem-fundo') && !midia.moldura) modo = 'auto';
+            const paisagem = (d.orientacao || 'paisagem') !== 'retrato';
+            const o = { paisagem, numeracao: modo !== 'imagem-moldura' };
 
             const nome = d.nome || 'Nome do Parlamentar';
             const cargo = d.cargo || 'Parlamentar';
             const quad = d.quadrienio || quadrienioPadrao();
+            const anos = quad.replace(/\s*[–-]\s*/, ' a ');
             const hoje = new Date();
             const mesAno = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
             const s = estatisticasPlano();
@@ -1945,116 +2017,123 @@ table.lista tr{break-inside:avoid;}
             const carta = d.carta || textoSugerido('carta');
             const conclusao = d.conclusao || textoSugerido('conclusao');
             const cargoPartido = [cargo, d.partido].filter(Boolean).join(' · ');
-            const imgUrl = u => `url('${u}')`;
+            const casa = d.casa || 'Assembleia Legislativa do Estado de Rondônia';
+            const url = u => `url('${u}')`;
+            const fotoBg = midia.foto ? ` style="background-image:${url(midia.foto)}"` : '';
+            const ini = midia.foto ? '' : esc(iniciaisDe(d.nome));
 
             // camadas fixas
             let camadas = '';
-            if (modo === 'auto') camadas = `<div class="mold mold-auto"><div class="l1"></div><div class="l2"></div><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>`;
-            else if (modo === 'imagem-moldura') camadas = `<div class="mold mold-img" style="background-image:${imgUrl(midia.moldura)}"></div>`;
-            else if (modo === 'imagem-fundo') camadas = `<div class="fundo" style="background-image:${imgUrl(midia.moldura)}"></div>`;
+            if (modo === 'auto') camadas = `<div class="faixa"><div class="f1"></div><div class="f2"></div></div>`;
+            else if (modo === 'imagem-moldura') camadas = `<div class="mold-img" style="background-image:${url(midia.moldura)}"></div>`;
+            else if (modo === 'imagem-fundo') camadas = `<div class="fundo" style="background-image:${url(midia.moldura)}"></div><div class="faixa"><div class="f1"></div><div class="f2"></div></div>`;
 
-            // capa
+            // ---------- capa
             const capaClara = modo === 'imagem-moldura';
-            const fotoCapa = midia.foto ? `<div class="img" style="background-image:${imgUrl(midia.foto)}"></div>` : `<div class="iniciais">${esc(iniciaisDe(d.nome))}</div>`;
-            const ornamento = capaClara ? '' : `<svg class="orn" viewBox="0 0 210 297" preserveAspectRatio="none"><g fill="none" stroke="${a}" stroke-opacity=".22" stroke-width=".35"><circle cx="210" cy="297" r="70"/><circle cx="210" cy="297" r="85"/><circle cx="210" cy="297" r="100"/><circle cx="0" cy="0" r="55"/><circle cx="0" cy="0" r="68"/></g><rect x="0" y="0" width="3" height="297" fill="${a}" fill-opacity=".9"/></svg>`;
-            const capa = `<section class="capa ${capaClara ? 'clara' : ''}">
-                ${modo === 'imagem-fundo' ? `<div class="bgimg" style="background-image:${imgUrl(midia.moldura)}"></div>` : ''}
-                ${ornamento}
-                <div class="conteudo">
-                    <div class="topo">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}${d.casa ? `<div class="casa">${esc(d.casa)}</div>` : ''}<div class="filete"></div></div>
-                    <div class="kicker">Documento de Planejamento</div>
-                    <h1>Plano Estratégico</h1>
-                    <div class="quad">do Mandato · Quadriênio ${esc(quad)}</div>
-                    <div class="foto">${fotoCapa}</div>
-                    <div class="nome">${esc(nome)}</div>
-                    <div class="cargo">${esc(cargoPartido)}</div>
-                    ${d.lema ? `<div class="lema">${esc(d.lema)}</div>` : ''}
-                    <div class="rodape-capa">${d.gabinete ? `${esc(d.gabinete)} &nbsp;<b>·</b>&nbsp; ` : ''}${esc(mesAno.charAt(0).toUpperCase() + mesAno.slice(1))}</div>
+            const capa = `<section class="capa ${paisagem ? 'pais' : 'ret'} ${capaClara ? 'clara' : ''}">
+                <div class="painel">${modo === 'imagem-fundo' ? `<div class="bgimg" style="background-image:${url(midia.moldura)}"></div>` : ''}<div class="estrela">${ESTRELA_SVG('#fff', capaClara ? 0 : 0.09)}</div></div>
+                <div class="txt">
+                    <div class="casa">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}<span>${esc(casa)}</span></div>
+                    <h1>Plano Estratégico<span>do Mandato Parlamentar</span></h1>
+                    <div class="barra"></div>
+                    <div class="anos">${esc(anos)}</div>
+                    <div class="quem"><div class="nm">${esc(nome)}</div><div class="cg">${esc(cargoPartido)}</div>${d.lema ? `<div class="lm">“${esc(d.lema)}”</div>` : ''}</div>
                 </div>
+                <div class="donut">${midia.foto ? `<div class="foto"${fotoBg}></div>` : `<div class="ini">${ini}</div>`}</div>
+                <div class="bola b1"></div><div class="bola b2"></div>
+                <div class="data">${d.gabinete ? esc(d.gabinete) + ' · ' : ''}${esc(mesAno.charAt(0).toUpperCase() + mesAno.slice(1))}</div>
+                <div class="tri"></div>
             </section>`;
 
-            const capTitulo = (n, titulo) => `<div class="cap-titulo"><span class="cap-num">${String(n).padStart(2, '0')}</span><div><div class="cap-kicker">Capítulo</div><h2>${titulo}</h2></div></div>`;
+            const tit = (reg, bold, n) => `<div class="tit"><div class="bv"></div><h2>${reg} <b>${bold}</b></h2>${n ? `<span class="num">${String(n).padStart(2, '0')}</span>` : ''}</div>`;
+            const circFoto = (comLegenda) => `<div class="circ"><div class="anel"></div><div class="ft"${fotoBg}>${ini}</div><div class="bl"></div><div class="bl2"></div></div>${comLegenda ? `<div class="legenda"><b>${esc(nome)}</b>${esc(cargoPartido)}</div>` : ''}`;
 
-            // 1. apresentação + identidade
+            // ---------- sumário
+            const itens = [['01', 'Apresentação'], ['02', 'Identidade estratégica'], ['03', `Carta ao quadriênio ${esc(quad)}`], ['04', 'Diagnóstico: Matriz FOFA (SWOT)'], ['05', 'Cruzamentos estratégicos'], ['06', 'Objetivos e resultados-chave'], ['07', 'Projetos do mandato'], ['08', 'Considerações finais']];
+            const pagSum = `${tit('', 'Sumário')}<div class="duas"><div class="sumario">${itens.map(([n, t]) => `<div><i>${n}</i>${t}</div>`).join('')}</div>
+                <div><div class="circ-sum">${ESTRELA_SVG('#fff', .1)}<div class="q"><b>${s.obj}</b><span>${s.obj === 1 ? 'objetivo estratégico' : 'objetivos estratégicos'}</span><b style="margin-top:5mm">${s.kr}</b><span>resultados-chave</span></div></div></div></div>`;
+
+            // ---------- 01 apresentação + 02 identidade
             const valores = listaValores();
-            const retrato = midia.foto ? `<div class="retrato"><div class="img" style="background-image:${imgUrl(midia.foto)}"></div><div class="leg"><b>${esc(nome)}</b>${esc(cargoPartido)}</div></div>` : '';
-            const cap1 = `${capTitulo(1, 'Apresentação')}
-                <div class="apres">${retrato}<div class="texto capitular">${paragrafos(apresentacao)}</div></div>
-                <div class="sub-titulo">Identidade Estratégica</div>
-                <div class="mv">
-                    <div class="bloco"><h4>Missão</h4><p>${esc(d.missao || 'Não definida.')}</p></div>
-                    <div class="bloco"><h4>Visão do Quadriênio</h4><p>${esc(d.visao || 'Não definida.')}</p></div>
+            const pag1 = `${tit('', 'Apresentação', 1)}<div class="duas"><div class="texto">${paragrafos(apresentacao)}</div><div>${circFoto(true)}</div></div>`;
+            const pag2 = `${tit('Identidade', 'estratégica', 2)}
+                <div class="mvv">
+                    <div class="c"><div class="ic">M</div><h4>Nossa <b>missão</b></h4><p>${esc(d.missao || 'Não definida.')}</p></div>
+                    <div class="c"><div class="ic">V</div><h4>Visão do <b>quadriênio</b></h4><p>${esc(d.visao || 'Não definida.')}</p></div>
+                    <div class="c"><div class="ic">★</div><h4>Nossos <b>valores</b></h4><div class="valores">${valores.length ? valores.map(v => `<span>${esc(v)}</span>`).join('') : '<em class="vazio">Não definidos.</em>'}</div></div>
                 </div>
-                <div class="sub-titulo">Valores</div>
-                <div class="valores">${valores.length ? valores.map(v => `<span>${esc(v)}</span>`).join('') : '<em class="vazio">Não definidos.</em>'}</div>
-                ${d.lema ? `<div class="lema-faixa"><small>Lema do Mandato</small>${esc(d.lema)}</div>` : ''}`;
+                ${d.lema ? `<div class="lema"><div class="aspas">“</div><div><small>Lema do mandato</small><div>${esc(d.lema)}</div></div></div>` : ''}`;
 
-            // 2. carta
-            const cap2 = `${capTitulo(2, 'Carta ao Quadriênio ' + esc(quad))}
-                <div class="carta"><div class="aspas">“</div>
-                    <div class="corpo">${paragrafos(carta)}</div>
-                    <div class="assin">${midia.foto ? `<div class="mini" style="background-image:${imgUrl(midia.foto)}"></div>` : ''}<div><div class="fecho">Com respeito e compromisso,</div><div class="nm">${esc(nome)}</div><div class="cg">${esc(cargoPartido)}</div></div></div>
-                </div>`;
+            // ---------- 03 carta
+            const pag3 = `${tit('Carta ao', 'quadriênio', 3)}<div class="duas carta">
+                <div><div class="corpo">${paragrafos(carta)}</div>
+                    <div class="assin">${midia.foto ? `<div class="mini"${fotoBg}></div>` : ''}<div><div class="fe">Com respeito e compromisso,</div><div class="nm">${esc(nome)}</div><div class="cg">${esc(cargoPartido)}</div></div></div></div>
+                <div>${d.visao ? `<div class="citacao">${esc(d.visao)}<div style="font-style:normal;font-family:'Poppins',sans-serif;font-size:7.4pt;letter-spacing:.2em;text-transform:uppercase;color:var(--a);margin-top:3mm;">Visão do quadriênio ${esc(quad)}</div></div>` : ''}${o.paisagem ? circFoto(false) : ''}</div>
+            </div>`;
 
-            // 3. SWOT + FOFA
-            const boxSwot = g => {
-                const letra = grupos[g].letra;
-                const itens = swot[g].length ? swot[g].map(i => `<li><span class="cod">${letra}${i.id}</span><span>${esc(i.texto)}</span></li>`).join('') : '<li><span class="vazio">Nenhum item.</span></li>';
-                return `<div class="sw ${letra.toLowerCase()}"><div class="h"><span class="lt">${letra}</span>${grupos[g].label}</div><ul>${itens}</ul></div>`;
-            };
+            // ---------- 04 matriz FOFA
+            const lista = g => swot[g].length ? `<ul>${swot[g].map(i => `<li><b>${grupos[g].letra}${i.id}</b>${esc(i.texto)}</li>`).join('')}</ul>` : '<span class="vazio">Nenhum item.</span>';
+            const pag4 = `${tit('Onde', 'estamos', 4)}
+                <table class="fofa"><caption>Matriz FOFA (SWOT) do Mandato</caption>
+                    <tr class="r1"><th class="f">Forças</th><th class="w">Fraquezas</th></tr>
+                    <tr><td class="f">${lista('forcas')}</td><td class="w">${lista('fraquezas')}</td></tr>
+                    <tr class="esp"><td></td><td></td></tr>
+                    <tr class="r2"><th>Oportunidades</th><th>Ameaças</th></tr>
+                    <tr><td class="o">${lista('oportunidades')}</td><td class="am">${lista('ameacas')}</td></tr>
+                </table>`;
+
+            // ---------- 05 cruzamentos
             const codigoSwot = id => { for (const g in swot) { if (swot[g].find(i => i.id === id)) return grupos[g].letra + id; } return id; };
-            let fofaHTML = '';
-            ['FO', 'FA', 'WO', 'WA'].forEach(tipo => {
+            const cz = ['FO', 'FA', 'WO', 'WA'].map(tipo => {
                 const items = fofa.filter(f => f.tipo === tipo);
                 const [sig, ...resto] = fofaConfig[tipo].titulo.split(' — ');
-                fofaHTML += `<div class="ff"><div class="t"><b>${sig}</b><span>${resto.join(' — ')}</span></div><div class="d">${fofaConfig[tipo].desc}</div>${items.length ? items.map(f => `<div class="e"><span class="codes">${(f.items || []).map(id => `<i>${esc(codigoSwot(id))}</i>`).join('')}</span>${esc(f.estrategia)}</div>`).join('') : '<div class="e vazio">Nenhuma estratégia registrada.</div>'}</div>`;
-            });
-            const cap3 = `${capTitulo(3, 'Diagnóstico Estratégico')}
-                <div class="eixo">Fatores internos</div><div class="swot">${boxSwot('forcas')}${boxSwot('fraquezas')}</div>
-                <div class="eixo">Fatores externos</div><div class="swot">${boxSwot('oportunidades')}${boxSwot('ameacas')}</div>
-                <div class="sub-titulo">Cruzamentos Estratégicos (FOFA)</div>
-                <div class="fofa">${fofaHTML}</div>`;
+                return `<div class="cz"><div class="h"><b>${sig}</b><span>${resto.join(' — ')}</span><small>${fofaConfig[tipo].desc}</small></div>${items.length ? items.map(f => `<div class="e">${(f.items || []).map(id => `<i>${esc(codigoSwot(id))}</i>`).join('')} ${esc(f.estrategia)}</div>`).join('') : '<div class="e vazio">Nenhuma estratégia registrada.</div>'}</div>`;
+            }).join('');
+            const pag5 = `${tit('Cruzamentos', 'estratégicos', 5)}<div class="cruz">${cz}</div>`;
 
-            // 4. OKRs
-            const barra = prog => { const c = prog >= 70 ? 'ok' : (prog >= 40 ? 'med' : 'baixo'); return `<div class="barra"><div class="trilho"><div class="enchido ${c}" style="width:${Math.max(prog, 2)}%"></div></div><b>${prog}%</b></div>`; };
-            let okrHTML = '';
-            dadosOKR.forEach((obj, i) => {
+            // ---------- 06 objetivos e resultados-chave
+            const corProg = v => v >= 70 ? '#1E8A5A' : (v >= 40 ? '#E39A12' : '#C8424F');
+            const objs = dadosOKR.map((obj, i) => {
                 const krs = obj.krs || [];
                 const media = krs.length ? Math.round(krs.reduce((t, kr) => t + calcularProgresso(kr), 0) / krs.length) : 0;
-                const enderecada = (obj.swot || []).map(id => { for (const g in swot) { const f = swot[g].find(x => x.id === id); if (f) return `<i>${grupos[g].letra}${id} · ${esc(f.texto)}</i>`; } return ''; }).join('');
-                okrHTML += `<div class="obj"><div class="topo-obj"><div><div class="kick">Objetivo ${i + 1}</div><h3>${esc(obj.objetivo)}</h3></div>${krs.length ? `<div class="pct"><b>${media}%</b><small>Progresso</small></div>` : ''}</div>
-                    ${enderecada ? `<div class="end"><strong>SWOT endereçada:</strong> ${enderecada}</div>` : ''}
-                    ${krs.length ? `<table class="kr"><thead><tr><th style="width:44%">Resultado-chave</th><th>Tipo</th><th>Meta</th><th>Atual</th><th style="width:24%">Progresso</th></tr></thead><tbody>${krs.map(kr => `<tr><td>${esc(kr.descricao)}</td><td class="tipo">${kr.tipo === 'reduzir' ? `▼ Reduzir (de ${esc(kr.valorInicial)})` : '▲ Aumentar'}</td><td>${esc(kr.meta)} ${esc(kr.unidade)}</td><td>${esc(kr.atual)} ${esc(kr.unidade)}</td><td>${barra(calcularProgresso(kr))}</td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum resultado-chave cadastrado.</p>'}
-                </div>`;
-            });
-            const cap4 = `${capTitulo(4, 'Objetivos e Resultados-Chave')}${okrHTML || '<p class="vazio">Nenhum objetivo cadastrado.</p>'}`;
+                const end = (obj.swot || []).map(id => { for (const g in swot) { const f = swot[g].find(x => x.id === id); if (f) return `<i>${grupos[g].letra}${id} · ${esc(f.texto)}</i>`; } return ''; }).join('');
+                const krsHTML = krs.map(kr => {
+                    const pr = calcularProgresso(kr); const c = pr >= 70 ? 'ok' : (pr >= 40 ? 'med' : 'baixo');
+                    const tipo = kr.tipo === 'reduzir' ? `▼ reduzir de ${esc(kr.valorInicial)}` : '▲ aumentar';
+                    return `<div class="kr"><div class="d">${esc(kr.descricao)}</div><div class="bar"><div class="trilho"><div class="ench ${c}" style="width:${Math.max(pr, 2)}%"></div></div><b>${pr}%</b></div><div class="m">Meta: <b>${esc(kr.meta)} ${esc(kr.unidade)}</b> · Atual: <b>${esc(kr.atual)} ${esc(kr.unidade)}</b> · ${tipo}</div></div>`;
+                }).join('');
+                return `<div class="ob"><div class="h"><div class="n">${i + 1}</div><div><div class="k">Objetivo ${i + 1}</div><h3>${esc(obj.objetivo)}</h3></div>${krs.length ? `<div class="pc" style="background:conic-gradient(${corProg(media)} 0 ${media}%,#e6e8e5 ${media}% 100%)"><span>${media}%</span></div>` : ''}</div>
+                    ${end ? `<div class="sw">${end}</div>` : ''}
+                    <div class="res"><div class="rt">Resultados-chave</div>${krsHTML || '<span class="vazio">Nenhum resultado-chave cadastrado.</span>'}</div></div>`;
+            }).join('');
+            const pag6 = `${tit('Onde queremos', 'chegar', 6)}${objs ? `<div class="objs">${objs}</div>` : '<p class="vazio">Nenhum objetivo cadastrado.</p>'}`;
 
-            // 5. projetos + fontes
+            // ---------- 07 projetos
             const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' };
-            let projHTML = projetos.length ? `<table class="lista"><thead><tr><th style="width:40%">Projeto</th><th>Status</th><th>Responsável</th><th>Período</th></tr></thead><tbody>${projetos.map(pr => `<tr><td><strong>${esc(pr.titulo)}</strong>${pr.objetivoId ? `<div style="font-size:7.6pt;color:#777;margin-top:.6mm;">${esc((dadosOKR.find(o => o.id === pr.objetivoId) || {}).objetivo || '')}</div>` : ''}</td><td><span class="pill ${esc(pr.status || 'executando')}">${labels[pr.status] || 'Executando'}</span></td><td>${esc(pr.responsavel || '—')}</td><td style="white-space:nowrap;">${pr.inicio ? formatarData(pr.inicio) : '?'} → ${pr.fim ? formatarData(pr.fim) : '?'}</td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum projeto cadastrado.</p>';
-            const fontesHTML = fontes.length ? `<div class="sub-titulo">Fontes Consultadas</div><ul class="fontes">${fontes.map(f => `<li><strong>${esc(f.nome)}</strong>${f.partido ? ` (${esc(f.partido)})` : ''} — <a href="${esc(f.link)}">${esc(f.link)}</a></li>`).join('')}</ul>` : '';
-            const cap5 = `${capTitulo(5, 'Projetos do Mandato')}${projHTML}${fontesHTML}`;
+            const proj = projetos.length ? `<table class="lista"><thead><tr><th style="width:42%">Projeto</th><th>Status</th><th>Responsável</th><th>Período</th></tr></thead><tbody>${projetos.map(pr => `<tr><td><strong>${esc(pr.titulo)}</strong>${pr.objetivoId ? `<div style="font-size:7.6pt;color:#777;margin-top:.6mm;">${esc((dadosOKR.find(x => x.id === pr.objetivoId) || {}).objetivo || '')}</div>` : ''}</td><td><span class="pill ${esc(pr.status || 'executando')}">${labels[pr.status] || 'Executando'}</span></td><td>${esc(pr.responsavel || '—')}</td><td style="white-space:nowrap;">${pr.inicio ? formatarData(pr.inicio) : '?'} → ${pr.fim ? formatarData(pr.fim) : '?'}</td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum projeto cadastrado.</p>';
+            const fontesHTML = fontes.length ? `<div class="sub">Fontes <b>consultadas</b></div><ul class="fontes">${fontes.map(f => `<li><strong>${esc(f.nome)}</strong>${f.partido ? ` (${esc(f.partido)})` : ''} — <a href="${esc(f.link)}">${esc(f.link)}</a></li>`).join('')}</ul>` : '';
+            const pag7 = `${tit('Projetos do', 'mandato', 7)}${proj}${fontesHTML}`;
 
-            // 6. conclusão
-            const cap6 = `${capTitulo(6, 'Conclusão')}
-                <div class="texto capitular">${paragrafos(conclusao)}</div>
-                <div class="numeros">
-                    <div><b>${s.swot}</b><span>Fatores SWOT</span></div>
-                    <div><b>${s.fofa}</b><span>Estratégias FOFA</span></div>
-                    <div><b>${s.obj}</b><span>Objetivos</span></div>
-                    <div><b>${s.kr}</b><span>Resultados-chave</span></div>
-                    <div><b>${s.proj}</b><span>Projetos</span></div>
-                    <div><b>${s.progresso}%</b><span>Progresso atual</span></div>
-                </div>
-                <div class="assinaturas"><div><b>${esc(nome)}</b><span>${esc(cargo)}</span></div><div><b>&nbsp;</b><span>Chefe de Gabinete</span></div></div>
-                <div class="nota-final">Documento gerado pelo Painel de OKRs v${VERSION} · ${hoje.toLocaleString('pt-BR')}${ciclo.nome ? ` · Ciclo: ${esc(ciclo.nome)}` : ''}</div>`;
+            // ---------- 08 considerações finais
+            const pag8 = `${tit('Considerações', 'finais', 8)}<div class="duas">
+                <div class="texto">${paragrafos(conclusao)}</div>
+                <div><div class="anel-prog" style="background:conic-gradient(var(--a) 0 ${s.progresso}%,var(--p) ${s.progresso}% 100%)"><div class="in"><b>${s.progresso}%</b><span>Progresso atual</span></div></div></div>
+            </div>
+            <div class="numeros">
+                <div><b>${s.swot}</b><span>Fatores SWOT</span></div><div><b>${s.fofa}</b><span>Estratégias FOFA</span></div>
+                <div><b>${s.obj}</b><span>Objetivos</span></div><div><b>${s.kr}</b><span>Resultados-chave</span></div><div><b>${s.proj}</b><span>Projetos</span></div>
+            </div>
+            <div class="assinaturas"><div><b>${esc(nome)}</b><span>${esc(cargo)}</span></div><div><b>&nbsp;</b><span>Chefe de Gabinete</span></div></div>`;
 
-            const cab = `<div class="cab"><div class="esq">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}Plano Estratégico do Mandato</div><div>${esc(nome)} · ${esc(quad)}</div></div>`;
-            const rod = `<div class="rod"><div>${esc(d.gabinete || d.casa || '')}</div><div class="dir">${esc(d.lema || '')}</div></div>`;
-            const folha = `<table class="folha"><thead><tr><td>${cab}</td></tr></thead><tfoot><tr><td><div class="rod-esp"></div></td></tr></tfoot><tbody>${[cap1, cap2, cap3, cap4, cap5, cap6].map(c => `<tr class="cap"><td>${c}</td></tr>`).join('')}</tbody></table>`;
+            // ---------- contracapa
+            const contra = `<section class="contra"><div class="id">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}<div class="c">${esc(casa)}</div><div class="g">${esc(d.gabinete || nome)}</div>${d.lema ? `<div class="lm">${esc(d.lema)}</div>` : ''}</div>
+                <div class="bloco"><div class="estrela">${ESTRELA_SVG('#fff', .1)}</div><div class="nota">Plano Estratégico do Mandato · ${esc(quad)}<br>Documento gerado pelo Painel de OKRs v${VERSION} em ${hoje.toLocaleDateString('pt-BR')}${ciclo.nome ? ` · Ciclo: ${esc(ciclo.nome)}` : ''}</div></div><div class="tri"></div></section>`;
 
-            const fontesGoogle = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">`;
-            const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Plano Estratégico — ${esc(nome)} — ${esc(quad)}</title>${fontesGoogle}<style>${cssPlano(p, a, opac)}</style></head><body>${camadas}${rod}${capa}${folha}</body></html>`;
+            const cab = `<div class="cab"><div>${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}<b>Plano Estratégico do Mandato</b> · ${esc(quad)}</div><div>${esc(nome)}</div></div>`;
+            const folha = `<table class="folha"><thead><tr><td>${cab}</td></tr></thead><tfoot><tr><td><div class="rod-esp"></div></td></tr></tfoot><tbody>${[pagSum, pag1, pag2, pag3, pag4, pag5, pag6, pag7, pag8].map(c => `<tr class="cap"><td>${c}</td></tr>`).join('')}</tbody></table>`;
+
+            const fontesGoogle = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">`;
+            const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Plano Estratégico — ${esc(nome)} — ${esc(quad)}</title>${fontesGoogle}<style>${cssPlano(p, a, opac, o)}</style></head><body>${camadas}${capa}${folha}${contra}</body></html>`;
             if (opcoes.somenteHTML) return doc;
 
             const win = window.open('', '_blank');
@@ -2065,7 +2144,7 @@ table.lista tr{break-inside:avoid;}
             const imprimir = () => { if (impresso) return; impresso = true; win.focus(); win.print(); };
             const esperar = () => (win.document.fonts && win.document.fonts.ready ? win.document.fonts.ready : Promise.resolve()).then(() => setTimeout(imprimir, 400));
             if (win.document.readyState === 'complete') esperar(); else win.addEventListener('load', esperar);
-            setTimeout(imprimir, 4000); // garantia, caso as fontes demorem
+            setTimeout(imprimir, 4000);
         }
 
         function imprimirCheckinAssinatura() {
@@ -2143,7 +2222,7 @@ table.lista tr{break-inside:avoid;}
         function carregarExemplo() {
             if (!confirm('Isso substituirá todos os dados atuais por um exemplo. Continuar?')) return;
             limparTudo();
-            diretrizes = { missao: 'Representar a população de Porto Velho com foco em resultados.', visao: 'Ser referência em gestão pública até 2028.', valores: 'Ética, Transparência, Inovação.', lema: 'Por um mandato de resultados!', nome: 'João da Silva', cargo: 'Deputado Estadual', partido: 'Partido Exemplo (PEX)', quadrienio: '2027–2030', casa: 'Assembleia Legislativa do Estado de Rondônia', gabinete: 'Gabinete do Deputado João da Silva', corPrimaria: '#0B2E59', corDestaque: '#C9A227', molduraModo: 'auto', opacidade: '12' };
+            diretrizes = { missao: 'Representar a população de Porto Velho com foco em resultados.', visao: 'Ser referência em gestão pública até 2028.', valores: 'Ética, Transparência, Inovação.', lema: 'Por um mandato de resultados!', nome: 'João da Silva', cargo: 'Deputado Estadual', partido: 'Partido Exemplo (PEX)', quadrienio: '2027–2030', casa: 'Assembleia Legislativa do Estado de Rondônia', gabinete: 'Gabinete do Deputado João da Silva', corPrimaria: '#286058', corDestaque: '#E8A018', molduraModo: 'auto', opacidade: '12', orientacao: 'paisagem', partidoSigla: '__RO' };
             preencherCamposDiretrizes();
             document.getElementById('dir-missao').value = diretrizes.missao; document.getElementById('dir-visao').value = diretrizes.visao; document.getElementById('dir-valores').value = diretrizes.valores; document.getElementById('dir-lema').value = diretrizes.lema;
             fontes = [{ id: 99, nome: 'João da Silva', partido: 'PT', link: 'https://divulgacandcontas.tse.jus.br/' }];
