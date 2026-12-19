@@ -371,7 +371,7 @@
             <div class="header-left">
                 <div class="logo-area" onclick="document.getElementById('upload-logo').click()" title="Clique para enviar a logo">LOGO</div>
                 <div class="header-titles">
-                    <h1>Painel de OKRs <span class="versao">v3.7.0</span></h1>
+                    <h1>Painel de OKRs <span class="versao">v3.8.0</span></h1>
                     <div style="font-size:.82em;color:#666;">Planejamento Estratégico · Ciclo · Prestação de Contas</div>
                 </div>
             </div>
@@ -517,7 +517,7 @@
                         <button class="btn btn-ghost btn-sm" onclick="removerImagem('logo')" style="margin-top:6px;">Remover</button>
                     </div>
                 </div>
-                <p class="dica">Foto, moldura e logo ficam salvas neste navegador e no backup (Exportar). Elas não vão para a planilha, porque uma célula do Google Sheets não comporta imagens.</p>
+                <p class="dica">Foto, moldura e logo são guardadas no Google Drive (pasta "Painel OKR - Imagens") e voltam automaticamente ao entrar com o mesmo e-mail em outro computador.</p>
             </div>
 
             <div class="acoes-diretrizes">
@@ -653,7 +653,7 @@
         </div>
 
         <div class="rodape">
-            <strong>Painel de OKRs v3.7.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local · Plano Estratégico com identidade visual<br>
+            <strong>Painel de OKRs v3.8.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local · Plano Estratégico com identidade visual<br>
             Diretrizes → Fontes → SWOT → FOFA → OKR → Projeto (TAP) → KR → Check-in → Prestação<br>
             Curso de Assessoria Parlamentar 2027 | Natan Oliveira &amp; Equipe
         </div>
@@ -669,7 +669,7 @@
         let fontes = [];
         let swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
         let fofa = []; let dadosOKR = []; let projetos = []; let historicoCheckins = []; let nextId = 1;
-        const VERSION = '3.7.0';
+        const VERSION = '3.8.0';
         let selFOFA = { g1: [], g2: [], tipo: 'FO' }; let selOKR = { swot: [], fofa: [] };
         let krObjIdAtual = null; let projetoPrestacaoAtual = null;
         let ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
@@ -745,6 +745,8 @@
                     if (result.data.okrs) dadosOKR = result.data.okrs;
                     if (result.data.projetos) projetos = result.data.projetos;
                     if (result.data.checkins) historicoCheckins = result.data.checkins;
+                    if (result.data.ciclo && result.data.ciclo.nome) { ciclo = result.data.ciclo; localStorage.setItem('okr_v36_ciclo', JSON.stringify(ciclo)); }
+                    sincronizarImagensDaNuvem(result.data.midiaInfo || {});
 
                     recalcularNextId();
                     atualizarInterfaceCompleta();
@@ -810,7 +812,7 @@
                     historicoCheckins = dados.checkins || [];
                     ciclo = dados.ciclo || { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
                     nextId = dados.nextId || 1;
-                    if (dados.midia) { midia = Object.assign({ foto: '', moldura: '', logo: '' }, dados.midia); salvarMidia(); }
+                    if (dados.midia) { midia = Object.assign({ foto: '', moldura: '', logo: '' }, dados.midia); salvarMidia(); ['foto', 'logo', 'moldura'].forEach(t => { if (midia[t]) enviarImagemNuvem(t); }); }
 
                     recalcularNextId();
                     atualizarInterfaceCompleta();
@@ -862,6 +864,7 @@
                 salvarDadosNoSheets('okrs', dadosOKR);
                 salvarDadosNoSheets('projetos', projetos);
                 salvarDadosNoSheets('checkins', historicoCheckins);
+                salvarDadosNoSheets('ciclo', ciclo);
 
             } catch (e) {
                 console.warn('Erro ao salvar localmente:', e);
@@ -1589,7 +1592,8 @@
                         if (sel && (sel.value === 'auto' || sel.value === 'nenhuma')) sel.value = file.type === 'image/png' ? 'imagem-moldura' : 'imagem-fundo';
                     }
                     renderizarMidia();
-                    mostrarStatus('🖼️ Imagem salva neste navegador.', 'success');
+                    mostrarStatus('🖼️ Imagem salva. Enviando ao Drive...', 'info');
+                    enviarImagemNuvem(tipo);
                 };
                 img.onerror = () => alert('Não foi possível ler esta imagem.');
                 img.src = e.target.result;
@@ -1601,6 +1605,49 @@
             if (!confirm('Remover esta imagem?')) return;
             midia[tipo] = '';
             salvarMidia(); renderizarMidia();
+            const v = lerVersaoMidia(); delete v[tipo]; gravarVersaoMidia(v);
+            chamarApi({ action: 'deleteImage', tipo }).catch(() => {});
+        }
+
+        // --- Imagens no Google Drive (via Apps Script) ---
+        function lerVersaoMidia() { try { return JSON.parse(localStorage.getItem('okr_v38_midia_versao') || '{}'); } catch (e) { return {}; } }
+        function gravarVersaoMidia(v) { try { localStorage.setItem('okr_v38_midia_versao', JSON.stringify(v)); } catch (e) { } }
+        async function chamarApi(campos) {
+            const userEmail = localStorage.getItem('loggedUserEmail');
+            if (!userEmail) throw new Error('sem usuário');
+            const fd = new URLSearchParams();
+            fd.append('token', API_TOKEN); fd.append('userEmail', userEmail);
+            for (const k in campos) fd.append(k, campos[k]);
+            const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: fd });
+            const j = await r.json();
+            if (j.status !== 'success') throw new Error(j.message || 'erro');
+            return j.data || {};
+        }
+        async function enviarImagemNuvem(tipo) {
+            if (!midia[tipo]) return;
+            try {
+                const d = await chamarApi({ action: 'saveImage', tipo, payload: midia[tipo] });
+                const v = lerVersaoMidia(); v[tipo] = d.atualizado; gravarVersaoMidia(v);
+                mostrarStatus('☁️ Imagem salva no Google Drive.', 'success');
+            } catch (e) {
+                mostrarStatus('⚠️ Imagem salva só neste navegador (falha ao enviar ao Drive).', 'error');
+            }
+        }
+        async function sincronizarImagensDaNuvem(info) {
+            const v = lerVersaoMidia();
+            const baixar = [];
+            ['foto', 'logo', 'moldura'].forEach(t => {
+                if (info[t] && info[t].atualizado !== v[t]) baixar.push(t);
+                else if (!info[t] && v[t]) { midia[t] = ''; delete v[t]; }   // removida em outro computador
+                else if (!info[t] && !v[t] && midia[t]) enviarImagemNuvem(t);   // só existe aqui: sobe para o Drive
+            });
+            gravarVersaoMidia(v);
+            if (!baixar.length) { salvarMidia(); renderizarMidia(); return; }
+            try {
+                const d = await chamarApi({ action: 'loadImages', tipos: baixar.join(',') });
+                baixar.forEach(t => { if (d.imagens && d.imagens[t]) { midia[t] = d.imagens[t]; v[t] = info[t].atualizado; } });
+                gravarVersaoMidia(v); salvarMidia(); renderizarMidia();
+            } catch (e) { console.warn('Não foi possível baixar as imagens do Drive.', e); }
         }
 
         // --- Utilidades de texto ---
