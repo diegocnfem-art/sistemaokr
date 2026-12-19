@@ -161,6 +161,22 @@
         .status-success {background:#0B875B;}
         .status-error {background:#dc3545;}
         .status-info {background:#005A9C;}
+        /* --- v3.7: Perfil e identidade visual do Plano --- */
+        .perfil-grid{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start;}
+        .foto-3x4{width:150px;height:200px;border:2px dashed #005A9C;border-radius:6px;background:#f0f4f8 center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#005A9C;font-size:.8em;cursor:pointer;overflow:hidden;}
+        .foto-3x4.tem-img{border-style:solid;}
+        .foto-3x4.tem-img span,.preview-img.tem-img span{display:none;}
+        .preview-img{height:140px;border:2px dashed #ccc;border-radius:6px;background:#fafafa center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#999;font-size:.8em;cursor:pointer;}
+        .preview-img:hover,.foto-3x4:hover{border-color:#005A9C;background-color:#e7f3ff;}
+        .preview-img.tem-img{border-style:solid;border-color:#ddd;background-color:#eee;}
+        .preview-logo{height:90px;}
+        .dica{font-size:.75em;color:#888;margin-top:4px;}
+        .btn-sugerir{float:right;background:#fff8e1;border:1px solid #e6c65c;color:#8a6d00;border-radius:12px;font-size:.85em;padding:1px 10px;cursor:pointer;font-weight:bold;}
+        .btn-sugerir:hover{background:#ffefb3;}
+        .input-cor{width:100%;height:38px;padding:2px;border:1px solid #ccc;border-radius:5px;cursor:pointer;}
+        .acoes-diretrizes{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;}
+        .logo-area img{max-width:100%;max-height:100%;object-fit:contain;}
+        @media (max-width:700px){.perfil-grid{grid-template-columns:1fr;}.foto-3x4{margin:0 auto;}}
     </style>
 </head>
 <body>
@@ -353,14 +369,14 @@
     <div class="container">
         <header>
             <div class="header-left">
-                <div class="logo-area" onclick="alert('Edite o HTML e substitua este bloco por: <img src=\'sua-logo.png\' style=\'max-width:100%\'>')">LOGO</div>
+                <div class="logo-area" onclick="document.getElementById('upload-logo').click()" title="Clique para enviar a logo">LOGO</div>
                 <div class="header-titles">
-                    <h1>Painel de OKRs <span class="versao">v3.6.0</span></h1>
+                    <h1>Painel de OKRs <span class="versao">v3.7.0</span></h1>
                     <div style="font-size:.82em;color:#666;">Planejamento Estratégico · Ciclo · Prestação de Contas</div>
                 </div>
             </div>
             <div class="identidade">
-                <strong>Gabinete:</strong> [Nome do Gabinete]<br>
+                <strong>Gabinete:</strong> <span id="gabinete-display">[Nome do Gabinete]</span><br>
                 <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px; flex-wrap:wrap;">
                     <button class="ciclo-btn" onclick="abrirModalCiclo()">
                         <span>📅 Ciclo</span>
@@ -395,8 +411,40 @@
 
         <!-- ABA 1: DIRETRIZES -->
         <div id="diretrizes" class="tab-content active">
-            <div class="alerta alerta-info"><strong>Diretrizes do Mandato:</strong> Defina a base filosófica e os direcionamentos do mandato. Esses dados serão exibidos no topo do Plano Estratégico impresso.</div>
+            <div class="alerta alerta-info"><strong>Diretrizes do Mandato:</strong> Defina quem é o parlamentar, a base filosófica do mandato e a identidade visual. Tudo aqui compõe a capa, a apresentação, a carta e a conclusão do Plano Estratégico impresso.</div>
+
+            <!-- PERFIL DO PARLAMENTAR -->
             <div class="card">
+                <div class="card-header"><h3>👤 Perfil do Parlamentar</h3></div>
+                <div class="perfil-grid">
+                    <div class="perfil-foto-col">
+                        <div class="foto-3x4" id="preview-foto" onclick="document.getElementById('upload-foto').click()" title="Clique para enviar a foto 3x4">
+                            <span>Foto 3x4<br><small>clique para enviar</small></span>
+                        </div>
+                        <input type="file" id="upload-foto" accept="image/*" style="display:none" onchange="carregarImagem(event,'foto')">
+                        <button class="btn btn-ghost btn-sm" onclick="removerImagem('foto')" style="margin-top:6px;width:100%;">Remover foto</button>
+                        <div class="dica">A foto é recortada em 3x4 automaticamente.</div>
+                    </div>
+                    <div class="perfil-campos">
+                        <div class="form-row">
+                            <div class="form-group"><label>Nome do Parlamentar (como deve aparecer)</label><input type="text" id="dir-nome" placeholder="Ex: Maria da Silva"></div>
+                            <div class="form-group"><label>Cargo</label><input type="text" id="dir-cargo" placeholder="Ex: Deputada Estadual"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Partido</label><input type="text" id="dir-partido" placeholder="Ex: Partido Exemplo (PEX)"></div>
+                            <div class="form-group"><label>Quadriênio</label><input type="text" id="dir-quadrienio" placeholder="Ex: 2027–2030"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Casa Legislativa</label><input type="text" id="dir-casa" placeholder="Ex: Assembleia Legislativa do Estado de Rondônia"></div>
+                            <div class="form-group"><label>Nome do Gabinete</label><input type="text" id="dir-gabinete" placeholder="Ex: Gabinete da Deputada Maria da Silva"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MISSÃO, VISÃO, VALORES (campos originais) -->
+            <div class="card">
+                <div class="card-header"><h3>🧭 Missão, Visão e Valores</h3></div>
                 <div class="form-group">
                     <label>Missão (Qual o propósito do mandato?)</label>
                     <textarea id="dir-missao" rows="2" placeholder="Ex: Representar a população com ética, transparência e foco em resultados..."></textarea>
@@ -406,14 +454,75 @@
                     <textarea id="dir-visao" rows="2" placeholder="Ex: Ser reconhecido como o mandato mais participativo e eficiente da história..."></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Valores (O que norteia as nossas ações?)</label>
+                    <label>Valores (separe por vírgula — cada um vira um selo no documento)</label>
                     <textarea id="dir-valores" rows="2" placeholder="Ex: Ética, Transparência, Inovação, Compromisso Social..."></textarea>
                 </div>
                 <div class="form-group">
                     <label>Lema do Mandato (A ser definido pelos alunos)</label>
                     <input type="text" id="dir-lema" placeholder="Ex: Trabalho, Transparência e Resultados!">
                 </div>
+            </div>
+
+            <!-- TEXTOS DO DOCUMENTO -->
+            <div class="card">
+                <div class="card-header"><h3>✍️ Textos do Plano Estratégico</h3></div>
+                <p class="dica" style="margin-top:0;">Os textos sugeridos são montados com os dados do plano. Use-os como ponto de partida e edite à vontade. Campo vazio = o documento usa o texto sugerido.</p>
+                <div class="form-group">
+                    <label>Apresentação do Parlamentar <button type="button" class="btn-sugerir" onclick="aplicarTextoSugerido('apresentacao')">✨ Usar texto sugerido</button></label>
+                    <textarea id="dir-apresentacao" rows="6" placeholder="Trajetória, formação, atuação pública e principais bandeiras do parlamentar..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Carta do Parlamentar ao Quadriênio <button type="button" class="btn-sugerir" onclick="aplicarTextoSugerido('carta')">✨ Usar texto sugerido</button></label>
+                    <textarea id="dir-carta" rows="10" placeholder="O que o parlamentar espera alcançar ao final do mandato, em primeira pessoa..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Conclusão do Plano <button type="button" class="btn-sugerir" onclick="aplicarTextoSugerido('conclusao')">✨ Usar texto sugerido</button></label>
+                    <textarea id="dir-conclusao" rows="7" placeholder="Síntese do trabalho de planejamento realizado e dos compromissos assumidos..."></textarea>
+                </div>
+            </div>
+
+            <!-- IDENTIDADE VISUAL -->
+            <div class="card">
+                <div class="card-header"><h3>🎨 Identidade Visual do Documento</h3></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Cor principal (do partido)</label><input type="color" id="dir-cor1" value="#0B2E59" class="input-cor"></div>
+                    <div class="form-group"><label>Cor de destaque</label><input type="color" id="dir-cor2" value="#C9A227" class="input-cor"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Moldura / plano de fundo</label>
+                        <select id="dir-moldura-modo">
+                            <option value="auto">Moldura automática nas cores acima</option>
+                            <option value="imagem-moldura">Imagem enviada como moldura (PNG com centro transparente)</option>
+                            <option value="imagem-fundo">Imagem enviada como plano de fundo suave</option>
+                            <option value="nenhuma">Sem moldura</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Intensidade do plano de fundo: <span id="lbl-opacidade">12%</span></label>
+                        <input type="range" id="dir-opacidade" min="4" max="40" value="12" oninput="document.getElementById('lbl-opacidade').textContent=this.value+'%'" style="width:100%;">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Imagem da moldura / fundo (arte do partido, A4 em pé)</label>
+                        <div class="preview-img" id="preview-moldura" onclick="document.getElementById('upload-moldura').click()"><span>Clique para enviar</span></div>
+                        <input type="file" id="upload-moldura" accept="image/*" style="display:none" onchange="carregarImagem(event,'moldura')">
+                        <button class="btn btn-ghost btn-sm" onclick="removerImagem('moldura')" style="margin-top:6px;">Remover</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Logo (partido ou gabinete)</label>
+                        <div class="preview-img preview-logo" id="preview-logo" onclick="document.getElementById('upload-logo').click()"><span>Clique para enviar</span></div>
+                        <input type="file" id="upload-logo" accept="image/*" style="display:none" onchange="carregarImagem(event,'logo')">
+                        <button class="btn btn-ghost btn-sm" onclick="removerImagem('logo')" style="margin-top:6px;">Remover</button>
+                    </div>
+                </div>
+                <p class="dica">Foto, moldura e logo ficam salvas neste navegador e no backup (Exportar). Elas não vão para a planilha, porque uma célula do Google Sheets não comporta imagens.</p>
+            </div>
+
+            <div class="acoes-diretrizes">
                 <button class="btn btn-success" onclick="salvarDiretrizes()">Salvar Diretrizes</button>
+                <button class="btn btn-print" onclick="salvarDiretrizes(true); imprimirPlanoEstrategico();">🖨️ Gerar Plano Estratégico (PDF)</button>
             </div>
             <div style="text-align:right;margin-top:20px;"><button class="btn btn-primary" onclick="mudarAba('fontes')">Avançar para Fontes →</button></div>
         </div>
@@ -544,7 +653,7 @@
         </div>
 
         <div class="rodape">
-            <strong>Painel de OKRs v3.6.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local<br>
+            <strong>Painel de OKRs v3.7.0</strong> — Integração Total Google Sheets (Read/Write) · Exportação Local · Plano Estratégico com identidade visual<br>
             Diretrizes → Fontes → SWOT → FOFA → OKR → Projeto (TAP) → KR → Check-in → Prestação<br>
             Curso de Assessoria Parlamentar 2027 | Natan Oliveira &amp; Equipe
         </div>
@@ -560,7 +669,7 @@
         let fontes = [];
         let swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
         let fofa = []; let dadosOKR = []; let projetos = []; let historicoCheckins = []; let nextId = 1;
-        const VERSION = '3.6.0';
+        const VERSION = '3.7.0';
         let selFOFA = { g1: [], g2: [], tipo: 'FO' }; let selOKR = { swot: [], fofa: [] };
         let krObjIdAtual = null; let projetoPrestacaoAtual = null;
         let ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
@@ -629,7 +738,7 @@
                 const result = await response.json();
                 
                 if (result.status === 'success' && result.data) {
-                    if (result.data.diretrizes) diretrizes = result.data.diretrizes;
+                    if (result.data.diretrizes) diretrizes = Object.assign({}, diretrizes, result.data.diretrizes);
                     if (result.data.fontes) fontes = result.data.fontes;
                     if (result.data.swot) swot = result.data.swot;
                     if (result.data.fofa) fofa = result.data.fofa;
@@ -667,7 +776,8 @@
                 projetos: projetos,
                 checkins: historicoCheckins,
                 ciclo: ciclo,
-                nextId: nextId
+                nextId: nextId,
+                midia: midia
             };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dadosParaExportar, null, 2));
             const downloadAnchorNode = document.createElement('a');
@@ -700,6 +810,7 @@
                     historicoCheckins = dados.checkins || [];
                     ciclo = dados.ciclo || { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
                     nextId = dados.nextId || 1;
+                    if (dados.midia) { midia = Object.assign({ foto: '', moldura: '', logo: '' }, dados.midia); salvarMidia(); }
 
                     recalcularNextId();
                     atualizarInterfaceCompleta();
@@ -768,6 +879,7 @@
                 const c = localStorage.getItem('okr_v36_checkins'); if (c) historicoCheckins = JSON.parse(c);
                 const n = localStorage.getItem('okr_v36_nextid'); if (n) nextId = parseInt(n);
                 const ci = localStorage.getItem('okr_v36_ciclo'); if (ci) ciclo = JSON.parse(ci);
+                carregarMidia();
                 const el = document.getElementById('ultima-atualizacao');
                 if (el) el.textContent = new Date().toLocaleString('pt-BR');
                 atualizarDisplayCiclo();
@@ -781,6 +893,8 @@
             document.getElementById('dir-visao').value = diretrizes.visao || '';
             document.getElementById('dir-valores').value = diretrizes.valores || '';
             document.getElementById('dir-lema').value = diretrizes.lema || '';
+            preencherCamposDiretrizes();
+            renderizarMidia();
             renderizarFontes();
             renderizarSWOT();
             renderizarFOFA();
@@ -796,13 +910,10 @@
         function novoId() { return nextId++; }
 
         // --- DEMAIS FUNÇÕES (Mantidas da versão anterior) ---
-        function salvarDiretrizes() {
-            diretrizes.missao = document.getElementById('dir-missao').value.trim();
-            diretrizes.visao = document.getElementById('dir-visao').value.trim();
-            diretrizes.valores = document.getElementById('dir-valores').value.trim();
-            diretrizes.lema = document.getElementById('dir-lema').value.trim();
+        function salvarDiretrizes(silencioso = false) {
+            lerCamposDiretrizes();
             salvarEstado();
-            alert('Diretrizes salvas com sucesso!');
+            if (!silencioso) alert('Diretrizes salvas com sucesso!');
         }
 
         function salvarFonte() {
@@ -1385,67 +1496,474 @@
             setTimeout(() => { win.focus(); win.print(); }, 600);
         }
         function cabecalhoDoc(titulo, subtitulo) {
-            return `<div class="doc-header"><div class="doc-logo">LOGO</div><div class="doc-titulo"><h1>${titulo}</h1><div class="subtitulo">${subtitulo}</div><div class="meta"><strong>Gabinete:</strong> [Nome do Gabinete] &nbsp;|&nbsp; <strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'} &nbsp;|&nbsp; <strong>Gerado em:</strong> ${new Date().toLocaleString('pt-BR')}</div></div></div>`;
+            return `<div class="doc-header"><div class="doc-logo"${midia.logo ? ' style="border:none;"' : ''}>${midia.logo ? `<img src="${midia.logo}" style="max-width:100%;max-height:100%;object-fit:contain;">` : 'LOGO'}</div><div class="doc-titulo"><h1>${titulo}</h1><div class="subtitulo">${subtitulo}</div><div class="meta"><strong>Gabinete:</strong> ${esc(diretrizes.gabinete || '[Nome do Gabinete]')} &nbsp;|&nbsp; <strong>Ciclo:</strong> ${ciclo.nome || '(não configurado)'} &nbsp;|&nbsp; <strong>Gerado em:</strong> ${new Date().toLocaleString('pt-BR')}</div></div></div>`;
         }
 
-        function imprimirPlanoEstrategico() {
-            let dirHTML = `<h2>0. Diretrizes do Mandato</h2><table><tr><th style="width:20%">Missão</th><td>${diretrizes.missao || 'Não definida'}</td></tr><tr><th>Visão (Quadriênio)</th><td>${diretrizes.visao || 'Não definida'}</td></tr><tr><th>Valores</th><td>${diretrizes.valores || 'Não definidos'}</td></tr><tr><th>Lema</th><td><strong>${diretrizes.lema || 'Não definido'}</strong></td></tr></table>`;
-            let fontesHTML = '';
-            if (fontes.length > 0) {
-                fontesHTML = `<h2>Fontes Consultadas</h2><ul>`;
-                fontes.forEach(f => { fontesHTML += `<li><strong>${f.nome}</strong> ${f.partido ? `(${f.partido})` : ''} — <a href="${f.link}" target="_blank">${f.link}</a></li>`; });
-                fontesHTML += `</ul>`;
+        // ================================================================
+        // v3.7 — PERFIL DO PARLAMENTAR, IDENTIDADE VISUAL E PLANO EM PDF
+        // ================================================================
+        let midia = { foto: '', moldura: '', logo: '' };
+        const CAMPOS_DIR = {
+            nome: 'dir-nome', cargo: 'dir-cargo', partido: 'dir-partido', quadrienio: 'dir-quadrienio',
+            casa: 'dir-casa', gabinete: 'dir-gabinete', apresentacao: 'dir-apresentacao', carta: 'dir-carta',
+            conclusao: 'dir-conclusao', corPrimaria: 'dir-cor1', corDestaque: 'dir-cor2',
+            molduraModo: 'dir-moldura-modo', opacidade: 'dir-opacidade'
+        };
+        const DIR_PADRAO = { corPrimaria: '#0B2E59', corDestaque: '#C9A227', molduraModo: 'auto', opacidade: '12' };
+
+        function lerCamposDiretrizes() {
+            for (const k in CAMPOS_DIR) {
+                const el = document.getElementById(CAMPOS_DIR[k]);
+                if (el) diretrizes[k] = (el.value || '').trim();
             }
-            let swotHTML = '<div class="swot-grid">';
-            Object.keys(grupos).forEach(g => {
-                const letra = grupos[g].letra;
-                swotHTML += `<div class="swot-box ${letra.toLowerCase()}"><h4>${letra} — ${grupos[g].label}</h4><ul>`;
-                if (swot[g].length === 0) swotHTML += '<li><em>Nenhum item.</em></li>';
-                swot[g].forEach(item => { swotHTML += `<li><strong>${letra}${item.id}</strong>: ${item.texto}</li>`; });
-                swotHTML += '</ul></div>';
+            ['missao', 'visao', 'valores', 'lema'].forEach(k => {
+                const el = document.getElementById('dir-' + k);
+                if (el) diretrizes[k] = el.value.trim();
             });
-            swotHTML += '</div>';
+        }
+        function preencherCamposDiretrizes() {
+            for (const k in CAMPOS_DIR) {
+                const el = document.getElementById(CAMPOS_DIR[k]);
+                if (el) el.value = (diretrizes[k] !== undefined && diretrizes[k] !== '') ? diretrizes[k] : (DIR_PADRAO[k] || '');
+            }
+            const gd = document.getElementById('gabinete-display');
+            if (gd) gd.textContent = diretrizes.gabinete || '[Nome do Gabinete]';
+            const lbl = document.getElementById('lbl-opacidade');
+            if (lbl) lbl.textContent = (document.getElementById('dir-opacidade')?.value || '12') + '%';
+        }
+
+        // --- Imagens (ficam no navegador e no backup; não vão para o Sheets) ---
+        function salvarMidia() {
+            try { localStorage.setItem('okr_v37_midia', JSON.stringify(midia)); return true; }
+            catch (e) { alert('Não foi possível guardar a imagem neste navegador (espaço cheio). Tente uma imagem menor.'); return false; }
+        }
+        function carregarMidia() {
+            try { const m = localStorage.getItem('okr_v37_midia'); if (m) midia = Object.assign({ foto: '', moldura: '', logo: '' }, JSON.parse(m)); } catch (e) { }
+        }
+        function renderizarMidia() {
+            const map = { foto: 'preview-foto', moldura: 'preview-moldura', logo: 'preview-logo' };
+            for (const k in map) {
+                const el = document.getElementById(map[k]);
+                if (!el) continue;
+                el.style.backgroundImage = midia[k] ? `url(${midia[k]})` : '';
+                el.classList.toggle('tem-img', !!midia[k]);
+            }
+            const logoHeader = document.querySelector('.logo-area');
+            if (logoHeader) logoHeader.innerHTML = midia.logo ? `<img src="${midia.logo}" alt="Logo">` : 'LOGO';
+        }
+        function carregarImagem(event, tipo) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { alert('Envie um arquivo de imagem (JPG ou PNG).'); return; }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const cv = document.createElement('canvas');
+                    const ctx = cv.getContext('2d');
+                    let saida;
+                    if (tipo === 'foto') {
+                        // recorte central em 3x4
+                        const alvo = 3 / 4;
+                        let sw = img.width, sh = img.height, sx = 0, sy = 0;
+                        if (sw / sh > alvo) { sw = sh * alvo; sx = (img.width - sw) / 2; }
+                        else { sh = sw / alvo; sy = (img.height - sh) * 0.3; }
+                        cv.width = 600; cv.height = 800;
+                        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 600, 800);
+                        saida = cv.toDataURL('image/jpeg', 0.9);
+                    } else {
+                        const max = tipo === 'logo' ? 500 : 1240;
+                        const maxH = tipo === 'logo' ? 500 : 1754;
+                        const esc = Math.min(1, max / img.width, maxH / img.height);
+                        cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
+                        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+                        const manterTransp = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif';
+                        saida = manterTransp ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.88);
+                    }
+                    const anterior = midia[tipo];
+                    midia[tipo] = saida;
+                    if (!salvarMidia()) { midia[tipo] = anterior; return; }
+                    if (tipo === 'moldura') {
+                        const sel = document.getElementById('dir-moldura-modo');
+                        if (sel && (sel.value === 'auto' || sel.value === 'nenhuma')) sel.value = file.type === 'image/png' ? 'imagem-moldura' : 'imagem-fundo';
+                    }
+                    renderizarMidia();
+                    mostrarStatus('🖼️ Imagem salva neste navegador.', 'success');
+                };
+                img.onerror = () => alert('Não foi possível ler esta imagem.');
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function removerImagem(tipo) {
+            if (!midia[tipo]) return;
+            if (!confirm('Remover esta imagem?')) return;
+            midia[tipo] = '';
+            salvarMidia(); renderizarMidia();
+        }
+
+        // --- Utilidades de texto ---
+        function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function paragrafos(txt) {
+            return String(txt || '').trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+                .map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+        }
+        function plural(n, s, p) { return `${n} ${n === 1 ? s : p}`; }
+        function listaValores() {
+            return String(diretrizes.valores || '').split(/[,;\n]/).map(v => v.trim().replace(/\.$/, '')).filter(Boolean);
+        }
+        function juntarLista(arr) { return arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1]; }
+        function estatisticasPlano() {
+            const s = { f: swot.forcas.length, w: swot.fraquezas.length, o: swot.oportunidades.length, a: swot.ameacas.length };
+            s.swot = s.f + s.w + s.o + s.a;
+            s.fofa = fofa.length; s.obj = dadosOKR.length;
+            const krs = dadosOKR.flatMap(o => o.krs || []);
+            s.kr = krs.length; s.proj = projetos.length; s.checkins = historicoCheckins.length;
+            s.progresso = krs.length ? Math.round(krs.reduce((t, kr) => t + calcularProgresso(kr), 0) / krs.length) : 0;
+            return s;
+        }
+        function quadrienioPadrao() { const a = parseInt(ciclo.ano) || (new Date().getFullYear() + 1); return `${a}–${a + 3}`; }
+
+        // --- Textos sugeridos (editáveis pelo usuário) ---
+        function textoSugerido(tipo) {
+            const d = diretrizes;
+            const nome = d.nome || 'O parlamentar';
+            const cargo = d.cargo || 'parlamentar';
+            const quad = d.quadrienio || quadrienioPadrao();
+            const s = estatisticasPlano();
+            const valores = listaValores().map(v => v.toLowerCase());
+            if (tipo === 'apresentacao') {
+                const casa = d.casa ? `, ${/^senado/i.test(d.casa) ? 'no' : 'na'} ${d.casa}` : '';
+                const partido = d.partido ? ` pelo ${d.partido}` : '';
+                return `No quadriênio ${quad}, ${nome} exerce o mandato de ${cargo}${partido}${casa}. Sua atuação parte de uma convicção simples: o mandato parlamentar é um serviço público, e serviço público se mede por resultados que chegam à vida das pessoas.\n\n`
+                    + `O trabalho do gabinete se apoia na escuta da população, na articulação com o poder público e na defesa das pautas que dão sentido a este mandato${valores.length ? `, sempre orientado por ${juntarLista(valores)}` : ''}.\n\n`
+                    + `Este Plano Estratégico mostra como esse compromisso se transforma em ação. Ele reúne a missão, a visão e os valores do mandato, o diagnóstico da realidade em que atuamos, as estratégias escolhidas e as metas que serão acompanhadas e apresentadas à sociedade ao longo dos quatro anos.`;
+            }
+            if (tipo === 'carta') {
+                const visao = d.visao ? `Até o fim deste mandato, queremos alcançar aquilo que expressamos em nossa visão: “${d.visao.replace(/[.\s]+$/, '')}”. ` : '';
+                const metas = s.obj ? `Para chegar lá, transformamos o diagnóstico da nossa realidade em ${plural(s.obj, 'objetivo estratégico', 'objetivos estratégicos')} e ${plural(s.kr, 'resultado-chave mensurável', 'resultados-chave mensuráveis')}${s.proj ? `, executados por meio de ${plural(s.proj, 'projeto', 'projetos')}` : ''}. ` : 'Para chegar lá, transformamos o diagnóstico da nossa realidade em objetivos estratégicos e resultados-chave mensuráveis. ';
+                return `Prezadas cidadãs e prezados cidadãos,\n\n`
+                    + `Assumir este mandato é, antes de tudo, assumir um compromisso com cada pessoa que confiou no nosso trabalho. Este plano não é um documento de gaveta: é o mapa que vai orientar cada decisão do nosso gabinete ao longo do quadriênio ${quad}.\n\n`
+                    + `${visao}${metas}Cada meta tem responsável, prazo e indicador, porque acredito que a confiança se constrói com resultados que podem ser verificados.\n\n`
+                    + `Vamos acompanhar esses resultados de perto, corrigir a rota quando for preciso e prestar contas com transparência. Ao final destes quatro anos, quero olhar para trás e reconhecer, em cada compromisso cumprido, a marca de um mandato próximo das pessoas, ético e eficiente.\n\n`
+                    + `Conto com você para acompanhar, cobrar e construir este caminho conosco.`;
+            }
+            if (tipo === 'conclusao') {
+                const diag = s.swot ? `Foram mapeados ${plural(s.swot, 'fator', 'fatores')} no diagnóstico SWOT (${plural(s.f, 'força', 'forças')}, ${plural(s.w, 'fraqueza', 'fraquezas')}, ${plural(s.o, 'oportunidade', 'oportunidades')} e ${plural(s.a, 'ameaça', 'ameaças')}), que deram origem a ${plural(s.fofa, 'estratégia', 'estratégias')} de cruzamento FOFA. ` : '';
+                const okr = s.obj ? `A partir delas, o gabinete definiu ${plural(s.obj, 'objetivo estratégico', 'objetivos estratégicos')}, desdobrados em ${plural(s.kr, 'resultado-chave', 'resultados-chave')}${s.proj ? `, e ${plural(s.proj, 'projeto', 'projetos')} que darão execução às metas` : ''}.` : '';
+                return `Este Plano Estratégico é o resultado de um processo estruturado de planejamento, que partiu da identidade do mandato, passou pelo diagnóstico da realidade e chegou a compromissos concretos e mensuráveis. ${diag}${okr}\n\n`
+                    + `O plano é um instrumento vivo. Seus resultados serão acompanhados em ciclos de check-in, com o registro do que avançou, do que travou e das decisões necessárias, e consolidados em relatórios de prestação de contas.\n\n`
+                    + `Com ele, o mandato assume publicamente o compromisso de planejar com método, executar com responsabilidade e prestar contas com transparência.`;
+            }
+            return '';
+        }
+        function aplicarTextoSugerido(tipo) {
+            lerCamposDiretrizes();
+            const el = document.getElementById('dir-' + tipo);
+            if (!el) return;
+            if (el.value.trim() && !confirm('Substituir o texto atual pelo texto sugerido?')) return;
+            el.value = textoSugerido(tipo);
+            el.focus();
+        }
+
+        // --- Documento: Plano Estratégico ---
+        function cssPlano(p, a, opac) {
+            return `
+@page{size:A4;margin:0;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:'Inter','Source Sans 3','Segoe UI',Tahoma,sans-serif;color:#222;font-size:9.6pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;--p:${p};--a:${a};--pd:color-mix(in srgb,var(--p) 70%,black);--pt:color-mix(in srgb,var(--p) 8%,white);--at:color-mix(in srgb,var(--a) 16%,white);}
+.serif{font-family:'Playfair Display','Lora',Georgia,serif;}
+/* moldura e fundo repetidos em todas as páginas */
+.mold{position:fixed;top:0;left:0;width:210mm;height:297mm;pointer-events:none;z-index:100;}
+.mold-img{background-size:100% 100%;background-repeat:no-repeat;}
+.mold-auto .l1{position:absolute;inset:8mm;border:1.4pt solid var(--p);}
+.mold-auto .l2{position:absolute;inset:9.6mm;border:.5pt solid var(--a);}
+.mold-auto .c{position:absolute;width:5mm;height:5mm;background:var(--a);}
+.mold-auto .tl{top:6.2mm;left:6.2mm;}.mold-auto .tr{top:6.2mm;right:6.2mm;}.mold-auto .bl{bottom:6.2mm;left:6.2mm;}.mold-auto .br{bottom:6.2mm;right:6.2mm;}
+.fundo{position:fixed;top:0;left:0;width:210mm;height:297mm;background-size:cover;background-position:center;opacity:${opac};z-index:0;}
+/* capa */
+.capa{position:relative;width:210mm;height:297mm;overflow:hidden;break-after:page;z-index:1;color:#fff;background:linear-gradient(165deg,var(--p) 0%,var(--pd) 100%);}
+.capa .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;}
+.capa .bgimg::after{content:'';position:absolute;inset:0;background:linear-gradient(170deg,color-mix(in srgb,var(--p) 82%,transparent),color-mix(in srgb,var(--pd) 94%,transparent));}
+.capa svg.orn{position:absolute;inset:0;width:100%;height:100%;}
+.capa .conteudo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24mm 22mm 20mm;}
+.capa .topo{display:flex;flex-direction:column;align-items:center;gap:3mm;}
+.capa .topo img{max-height:18mm;max-width:50mm;object-fit:contain;}
+.capa .casa{font-size:8.5pt;letter-spacing:.28em;text-transform:uppercase;opacity:.9;}
+.capa .filete{width:28mm;height:1.2pt;background:var(--a);margin:5mm auto 0;}
+.capa .kicker{margin-top:14mm;font-size:9pt;letter-spacing:.42em;text-transform:uppercase;color:var(--a);font-weight:600;}
+.capa h1{font-family:'Playfair Display','Lora',Georgia,serif;font-weight:700;font-size:38pt;line-height:1.05;margin:3mm 0 0;}
+.capa .quad{font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:14pt;margin-top:3mm;opacity:.95;}
+.capa .foto{margin-top:12mm;position:relative;width:52mm;height:69.3mm;}
+.capa .foto::before{content:'';position:absolute;inset:-3.2mm;border:.8pt solid var(--a);}
+.capa .foto .img{position:absolute;inset:0;background:#fff center/cover no-repeat;border:2mm solid #fff;box-shadow:0 3mm 8mm rgba(0,0,0,.35);}
+.capa .foto .iniciais{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:2mm solid #fff;background:var(--a);color:var(--pd);font-family:'Playfair Display',Georgia,serif;font-size:34pt;font-weight:700;}
+.capa .nome{font-family:'Playfair Display','Lora',Georgia,serif;font-size:24pt;font-weight:700;margin-top:10mm;line-height:1.15;}
+.capa .cargo{font-size:8.8pt;letter-spacing:.22em;text-transform:uppercase;margin-top:2.5mm;color:var(--a);font-weight:600;}
+.capa .lema{font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:13pt;margin-top:7mm;max-width:140mm;}
+.capa .lema::before{content:'“';color:var(--a);margin-right:1mm;}.capa .lema::after{content:'”';color:var(--a);margin-left:1mm;}
+.capa .rodape-capa{margin-top:auto;font-size:8pt;letter-spacing:.08em;opacity:.85;}
+.capa .rodape-capa b{color:var(--a);font-weight:600;}
+.capa.clara{color:var(--p);background:#fff;}
+.capa.clara .cargo,.capa.clara .kicker{color:var(--pd);}
+.capa.clara .foto .img{box-shadow:0 2mm 6mm rgba(0,0,0,.18);}
+/* folhas internas */
+table.folha{width:100%;border-collapse:collapse;position:relative;z-index:1;}
+table.folha>thead>tr>td,table.folha>tfoot>tr>td,table.folha>tbody>tr>td{padding:0 21mm;vertical-align:top;}
+tr.cap+tr.cap{break-before:page;}
+.cab{height:24mm;display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:2.2mm;border-bottom:.6pt solid color-mix(in srgb,var(--p) 35%,white);font-size:7.4pt;color:#666;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7mm;}
+.cab .esq{display:flex;align-items:center;gap:2.5mm;color:var(--p);font-weight:600;}
+.cab img{height:6.5mm;max-width:22mm;object-fit:contain;}
+.rod-esp{height:24mm;}
+.rod{position:fixed;left:21mm;right:21mm;bottom:13mm;z-index:0;display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;padding-top:2.2mm;border-top:.6pt solid color-mix(in srgb,var(--p) 35%,white);font-size:7.2pt;color:#777;}
+.rod .dir{color:var(--p);font-style:italic;font-family:'Playfair Display',Georgia,serif;font-size:8pt;}
+.cap-titulo{display:flex;align-items:flex-end;gap:4mm;margin:2mm 0 6mm;break-after:avoid;}
+.cap-num{font-family:'Playfair Display',Georgia,serif;font-size:34pt;line-height:.9;color:var(--a);font-weight:700;}
+.cap-kicker{font-size:7.4pt;letter-spacing:.3em;text-transform:uppercase;color:#888;}
+.cap-titulo h2{font-family:'Playfair Display','Lora',Georgia,serif;color:var(--p);font-size:21pt;line-height:1.1;margin:.5mm 0 0;font-weight:700;}
+
+.sub-titulo{font-family:'Playfair Display','Lora',Georgia,serif;color:var(--p);font-size:13.5pt;margin:7mm 0 3mm;padding-bottom:1.5mm;border-bottom:1.2pt solid var(--a);display:inline-block;break-after:avoid;}
+.texto p{margin:0 0 3mm;text-align:justify;hyphens:auto;}
+.texto.capitular>p:first-child::first-letter{font-family:'Playfair Display',Georgia,serif;float:left;font-size:34pt;line-height:.85;padding:1.2mm 2mm 0 0;color:var(--p);font-weight:700;}
+.apres{display:flow-root;}
+.apres .retrato{float:right;width:38mm;margin:0 0 4mm 7mm;text-align:center;}
+.apres .retrato .img{width:38mm;height:50.7mm;background:center/cover no-repeat;border:1.4mm solid #fff;outline:.6pt solid var(--a);outline-offset:1mm;box-shadow:0 1.5mm 4mm rgba(0,0,0,.15);}
+.apres .retrato .leg{font-size:7.4pt;color:#555;margin-top:3mm;line-height:1.35;}
+.apres .retrato .leg b{display:block;color:var(--p);font-size:8.4pt;font-family:'Playfair Display',Georgia,serif;}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:5mm;break-inside:avoid;}
+.mv .bloco{background:color-mix(in srgb,var(--pt) 88%,transparent);border-top:2.2pt solid var(--p);padding:4.5mm 5mm;}
+.mv .bloco h4{margin:0 0 2mm;font-size:7.6pt;letter-spacing:.28em;text-transform:uppercase;color:var(--p);}
+.mv .bloco p{margin:0;font-family:'Playfair Display','Lora',Georgia,serif;font-size:11pt;line-height:1.45;color:#222;}
+.valores{display:flex;flex-wrap:wrap;gap:2.5mm;margin-top:1mm;}
+.valores span{border:.8pt solid var(--a);background:color-mix(in srgb,var(--at) 85%,transparent);color:var(--pd);padding:1.5mm 4mm;border-radius:10mm;font-weight:600;font-size:8.8pt;}
+.lema-faixa{margin-top:7mm;background:var(--p);color:#fff;padding:6mm 8mm;text-align:center;font-family:'Playfair Display','Lora',Georgia,serif;font-style:italic;font-size:15pt;break-inside:avoid;position:relative;}
+.lema-faixa small{display:block;font-family:'Inter',sans-serif;font-style:normal;font-size:7pt;letter-spacing:.32em;text-transform:uppercase;color:var(--a);margin-bottom:1.5mm;}
+/* carta */
+.carta{position:relative;}
+.carta .aspas{position:absolute;top:-6mm;right:0;font-family:'Playfair Display',Georgia,serif;font-size:110pt;line-height:1;color:color-mix(in srgb,var(--a) 45%,white);}
+.carta .corpo{font-family:'Lora','Playfair Display',Georgia,serif;font-size:10.8pt;line-height:1.7;color:#2a2a2a;position:relative;}
+.carta .corpo p{margin:0 0 3.6mm;text-align:justify;}
+.carta .assin{display:flex;align-items:center;gap:5mm;margin-top:9mm;break-inside:avoid;}
+.carta .assin .mini{width:17mm;height:17mm;border-radius:50%;background:center 20%/cover no-repeat;border:.8pt solid var(--a);flex-shrink:0;}
+.carta .assin .fecho{font-family:'Lora',Georgia,serif;font-style:italic;color:#555;font-size:10pt;}
+.carta .assin .nm{font-family:'Playfair Display',Georgia,serif;font-size:15pt;color:var(--p);font-weight:700;line-height:1.2;}
+.carta .assin .cg{font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:#777;}
+/* SWOT */
+.eixo{font-size:7.2pt;letter-spacing:.3em;text-transform:uppercase;color:#888;margin:3mm 0 1.6mm;display:flex;align-items:center;gap:3mm;}
+.eixo::after{content:'';flex:1;height:.5pt;background:#ccc;}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
+.sw{background:rgba(255,255,255,.94);border:.6pt solid #ddd;break-inside:avoid;}
+.sw .h{display:flex;align-items:center;gap:2.5mm;padding:2.6mm 4mm;color:#fff;font-weight:700;font-size:9.4pt;letter-spacing:.04em;}
+.sw .h .lt{width:6.5mm;height:6.5mm;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:10pt;}
+.sw ul{list-style:none;margin:0;padding:3mm 4mm 3.5mm;}
+.sw li{display:flex;gap:2mm;padding:1.3mm 0;border-bottom:.4pt dotted #ddd;font-size:8.8pt;}
+.sw li:last-child{border-bottom:0;}
+.cod{flex-shrink:0;font-size:7pt;font-weight:700;padding:.4mm 1.6mm;border-radius:1mm;height:fit-content;margin-top:.5mm;}
+.sw.f .h{background:#0B7A52;}.sw.f .cod{background:#e2f3ec;color:#0B7A52;}
+.sw.w .h{background:#B83241;}.sw.w .cod{background:#f8e3e5;color:#B83241;}
+.sw.o .h{background:#1F5FA0;}.sw.o .cod{background:#e2ecf6;color:#1F5FA0;}
+.sw.a .h{background:#B66A0B;}.sw.a .cod{background:#f7ecdc;color:#B66A0B;}
+.vazio{color:#999;font-style:italic;font-size:8.6pt;}
+/* FOFA */
+.fofa{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
+.ff{background:rgba(255,255,255,.94);border:.6pt solid #ddd;border-left:2.4pt solid var(--p);padding:3.5mm 4.5mm;break-inside:avoid;}
+.ff .t{display:flex;align-items:baseline;gap:2mm;}
+.ff .t b{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--p);}
+.ff .t span{font-size:8.6pt;font-weight:600;color:#333;}
+.ff .d{font-size:7.6pt;color:#888;margin:.5mm 0 2mm;}
+.ff .e{padding:1.8mm 0;border-top:.4pt dotted #ddd;font-size:8.8pt;}
+.ff .e .codes{display:inline-flex;gap:1mm;margin-right:1.5mm;vertical-align:1px;}
+.ff .e .codes i{font-style:normal;font-size:6.8pt;font-weight:700;background:var(--pt);color:var(--p);padding:.2mm 1.4mm;border-radius:1mm;}
+/* OKRs */
+.obj{background:rgba(255,255,255,.95);border:.6pt solid #ddd;border-top:2.6pt solid var(--p);padding:4.5mm 5mm 4mm;margin-bottom:5mm;break-inside:avoid;}
+.obj .topo-obj{display:flex;justify-content:space-between;gap:5mm;align-items:flex-start;}
+.obj .kick{font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:var(--a);font-weight:700;filter:brightness(.8);}
+.obj h3{font-family:'Playfair Display','Lora',Georgia,serif;font-size:13.5pt;color:var(--p);margin:.8mm 0 0;line-height:1.25;}
+.obj .pct{text-align:right;flex-shrink:0;}
+.obj .pct b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:20pt;line-height:1;color:var(--p);}
+.obj .pct small{font-size:6.8pt;letter-spacing:.18em;text-transform:uppercase;color:#888;}
+.obj .end{margin-top:2.5mm;font-size:7.8pt;color:#555;}
+.obj .end i{font-style:normal;display:inline-block;background:#f2f2f2;border-radius:1mm;padding:.3mm 1.6mm;margin:.6mm .8mm .6mm 0;}
+table.kr{width:100%;border-collapse:collapse;margin-top:3.5mm;font-size:8.6pt;}
+table.kr th{font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;color:#888;font-weight:600;text-align:left;padding:1.4mm 2mm;border-bottom:.8pt solid var(--p);}
+table.kr td{padding:2.2mm 2mm;border-bottom:.4pt solid #e6e6e6;vertical-align:middle;}
+table.kr tr:last-child td{border-bottom:0;}
+.tipo{font-size:7.4pt;color:#666;white-space:nowrap;}
+.barra{display:flex;align-items:center;gap:2mm;}
+.barra .trilho{flex:1;height:2.6mm;background:#ececec;border-radius:2mm;overflow:hidden;min-width:18mm;}
+.barra .enchido{height:100%;border-radius:2mm;}
+.barra b{font-size:8pt;width:9mm;text-align:right;}
+.ok{background:#0B7A52;}.med{background:#D98A0B;}.baixo{background:#C2414F;}
+/* projetos */
+table.lista{width:100%;border-collapse:collapse;font-size:8.6pt;background:rgba(255,255,255,.95);}
+table.lista th{background:var(--p);color:#fff;text-align:left;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;padding:2.2mm 3mm;font-weight:600;}
+table.lista td{padding:2.4mm 3mm;border-bottom:.4pt solid #e3e3e3;vertical-align:top;}
+table.lista tr:nth-child(even) td{background:color-mix(in srgb,var(--pt) 60%,white);}
+table.lista tr{break-inside:avoid;}
+.pill{display:inline-block;font-size:7pt;font-weight:700;padding:.5mm 2.4mm;border-radius:5mm;white-space:nowrap;}
+.pill.executando{background:#fff1d6;color:#8a5a00;}.pill.concluido{background:#dcf1e7;color:#0B7A52;}.pill.cancelado{background:#f8e0e3;color:#B83241;}
+.fontes{margin:0;padding-left:5mm;font-size:8.6pt;}.fontes li{margin:1mm 0;}.fontes a{color:var(--p);word-break:break-all;}
+/* conclusão */
+.numeros{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm;margin:6mm 0 2mm;break-inside:avoid;}
+.numeros div{background:var(--p);color:#fff;text-align:center;padding:3.5mm 1mm 3mm;}
+.numeros b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:19pt;line-height:1.05;color:#fff;}
+.numeros span{display:block;font-size:6.4pt;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-top:1mm;line-height:1.25;}
+.assinaturas{display:flex;gap:16mm;margin-top:22mm;break-inside:avoid;}
+.assinaturas div{flex:1;text-align:center;border-top:.8pt solid #333;padding-top:2mm;}
+.assinaturas b{display:block;font-family:'Playfair Display',Georgia,serif;color:var(--p);font-size:10.5pt;}
+.assinaturas span{font-size:7.4pt;letter-spacing:.16em;text-transform:uppercase;color:#777;}
+.nota-final{text-align:center;font-size:7pt;color:#999;margin-top:9mm;}
+`;
+        }
+
+        function iniciaisDe(nome) {
+            const partes = String(nome || '').split(/\s+/).filter(p => p.length > 2 || /^[A-ZÁÉÍÓÚ]/.test(p));
+            if (!partes.length) return '★';
+            return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+        }
+
+        function imprimirPlanoEstrategico(opcoes = {}) {
+            lerCamposDiretrizes();
+            const d = diretrizes;
+            const p = /^#[0-9a-f]{6}$/i.test(d.corPrimaria || '') ? d.corPrimaria : DIR_PADRAO.corPrimaria;
+            const a = /^#[0-9a-f]{6}$/i.test(d.corDestaque || '') ? d.corDestaque : DIR_PADRAO.corDestaque;
+            const opac = Math.min(40, Math.max(4, parseInt(d.opacidade) || 12)) / 100;
+            let modo = d.molduraModo || 'auto';
+            if ((modo === 'imagem-moldura' || modo === 'imagem-fundo') && !midia.moldura) modo = 'auto';
+
+            const nome = d.nome || 'Nome do Parlamentar';
+            const cargo = d.cargo || 'Parlamentar';
+            const quad = d.quadrienio || quadrienioPadrao();
+            const hoje = new Date();
+            const mesAno = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            const s = estatisticasPlano();
+            const apresentacao = d.apresentacao || textoSugerido('apresentacao');
+            const carta = d.carta || textoSugerido('carta');
+            const conclusao = d.conclusao || textoSugerido('conclusao');
+            const cargoPartido = [cargo, d.partido].filter(Boolean).join(' · ');
+            const imgUrl = u => `url('${u}')`;
+
+            // camadas fixas
+            let camadas = '';
+            if (modo === 'auto') camadas = `<div class="mold mold-auto"><div class="l1"></div><div class="l2"></div><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>`;
+            else if (modo === 'imagem-moldura') camadas = `<div class="mold mold-img" style="background-image:${imgUrl(midia.moldura)}"></div>`;
+            else if (modo === 'imagem-fundo') camadas = `<div class="fundo" style="background-image:${imgUrl(midia.moldura)}"></div>`;
+
+            // capa
+            const capaClara = modo === 'imagem-moldura';
+            const fotoCapa = midia.foto ? `<div class="img" style="background-image:${imgUrl(midia.foto)}"></div>` : `<div class="iniciais">${esc(iniciaisDe(d.nome))}</div>`;
+            const ornamento = capaClara ? '' : `<svg class="orn" viewBox="0 0 210 297" preserveAspectRatio="none"><g fill="none" stroke="${a}" stroke-opacity=".22" stroke-width=".35"><circle cx="210" cy="297" r="70"/><circle cx="210" cy="297" r="85"/><circle cx="210" cy="297" r="100"/><circle cx="0" cy="0" r="55"/><circle cx="0" cy="0" r="68"/></g><rect x="0" y="0" width="3" height="297" fill="${a}" fill-opacity=".9"/></svg>`;
+            const capa = `<section class="capa ${capaClara ? 'clara' : ''}">
+                ${modo === 'imagem-fundo' ? `<div class="bgimg" style="background-image:${imgUrl(midia.moldura)}"></div>` : ''}
+                ${ornamento}
+                <div class="conteudo">
+                    <div class="topo">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}${d.casa ? `<div class="casa">${esc(d.casa)}</div>` : ''}<div class="filete"></div></div>
+                    <div class="kicker">Documento de Planejamento</div>
+                    <h1>Plano Estratégico</h1>
+                    <div class="quad">do Mandato · Quadriênio ${esc(quad)}</div>
+                    <div class="foto">${fotoCapa}</div>
+                    <div class="nome">${esc(nome)}</div>
+                    <div class="cargo">${esc(cargoPartido)}</div>
+                    ${d.lema ? `<div class="lema">${esc(d.lema)}</div>` : ''}
+                    <div class="rodape-capa">${d.gabinete ? `${esc(d.gabinete)} &nbsp;<b>·</b>&nbsp; ` : ''}${esc(mesAno.charAt(0).toUpperCase() + mesAno.slice(1))}</div>
+                </div>
+            </section>`;
+
+            const capTitulo = (n, titulo) => `<div class="cap-titulo"><span class="cap-num">${String(n).padStart(2, '0')}</span><div><div class="cap-kicker">Capítulo</div><h2>${titulo}</h2></div></div>`;
+
+            // 1. apresentação + identidade
+            const valores = listaValores();
+            const retrato = midia.foto ? `<div class="retrato"><div class="img" style="background-image:${imgUrl(midia.foto)}"></div><div class="leg"><b>${esc(nome)}</b>${esc(cargoPartido)}</div></div>` : '';
+            const cap1 = `${capTitulo(1, 'Apresentação')}
+                <div class="apres">${retrato}<div class="texto capitular">${paragrafos(apresentacao)}</div></div>
+                <div class="sub-titulo">Identidade Estratégica</div>
+                <div class="mv">
+                    <div class="bloco"><h4>Missão</h4><p>${esc(d.missao || 'Não definida.')}</p></div>
+                    <div class="bloco"><h4>Visão do Quadriênio</h4><p>${esc(d.visao || 'Não definida.')}</p></div>
+                </div>
+                <div class="sub-titulo">Valores</div>
+                <div class="valores">${valores.length ? valores.map(v => `<span>${esc(v)}</span>`).join('') : '<em class="vazio">Não definidos.</em>'}</div>
+                ${d.lema ? `<div class="lema-faixa"><small>Lema do Mandato</small>${esc(d.lema)}</div>` : ''}`;
+
+            // 2. carta
+            const cap2 = `${capTitulo(2, 'Carta ao Quadriênio ' + esc(quad))}
+                <div class="carta"><div class="aspas">“</div>
+                    <div class="corpo">${paragrafos(carta)}</div>
+                    <div class="assin">${midia.foto ? `<div class="mini" style="background-image:${imgUrl(midia.foto)}"></div>` : ''}<div><div class="fecho">Com respeito e compromisso,</div><div class="nm">${esc(nome)}</div><div class="cg">${esc(cargoPartido)}</div></div></div>
+                </div>`;
+
+            // 3. SWOT + FOFA
+            const boxSwot = g => {
+                const letra = grupos[g].letra;
+                const itens = swot[g].length ? swot[g].map(i => `<li><span class="cod">${letra}${i.id}</span><span>${esc(i.texto)}</span></li>`).join('') : '<li><span class="vazio">Nenhum item.</span></li>';
+                return `<div class="sw ${letra.toLowerCase()}"><div class="h"><span class="lt">${letra}</span>${grupos[g].label}</div><ul>${itens}</ul></div>`;
+            };
+            const codigoSwot = id => { for (const g in swot) { if (swot[g].find(i => i.id === id)) return grupos[g].letra + id; } return id; };
             let fofaHTML = '';
             ['FO', 'FA', 'WO', 'WA'].forEach(tipo => {
                 const items = fofa.filter(f => f.tipo === tipo);
-                if (items.length > 0) {
-                    fofaHTML += `<h3>${fofaConfig[tipo].titulo}</h3>`;
-                    items.forEach(f => {
-                        const itemsTexto = f.items.map(id => { for (const g in swot) { const found = swot[g].find(i => i.id === id); if (found) return `${grupos[g].letra}${id}`; } return id; }).join(', ');
-                        fofaHTML += `<div class="box"><strong>${itemsTexto}</strong> — ${f.estrategia}</div>`;
-                    });
-                }
+                const [sig, ...resto] = fofaConfig[tipo].titulo.split(' — ');
+                fofaHTML += `<div class="ff"><div class="t"><b>${sig}</b><span>${resto.join(' — ')}</span></div><div class="d">${fofaConfig[tipo].desc}</div>${items.length ? items.map(f => `<div class="e"><span class="codes">${(f.items || []).map(id => `<i>${esc(codigoSwot(id))}</i>`).join('')}</span>${esc(f.estrategia)}</div>`).join('') : '<div class="e vazio">Nenhuma estratégia registrada.</div>'}</div>`;
             });
+            const cap3 = `${capTitulo(3, 'Diagnóstico Estratégico')}
+                <div class="eixo">Fatores internos</div><div class="swot">${boxSwot('forcas')}${boxSwot('fraquezas')}</div>
+                <div class="eixo">Fatores externos</div><div class="swot">${boxSwot('oportunidades')}${boxSwot('ameacas')}</div>
+                <div class="sub-titulo">Cruzamentos Estratégicos (FOFA)</div>
+                <div class="fofa">${fofaHTML}</div>`;
+
+            // 4. OKRs
+            const barra = prog => { const c = prog >= 70 ? 'ok' : (prog >= 40 ? 'med' : 'baixo'); return `<div class="barra"><div class="trilho"><div class="enchido ${c}" style="width:${Math.max(prog, 2)}%"></div></div><b>${prog}%</b></div>`; };
             let okrHTML = '';
             dadosOKR.forEach((obj, i) => {
-                okrHTML += `<h3>Objetivo ${i + 1}: ${obj.objetivo}</h3>`;
-                if ((obj.swot || []).length > 0) {
-                    okrHTML += `<div style="font-size:.82em;margin:4px 0;"><strong>SWOT endereçada:</strong> `;
-                    okrHTML += obj.swot.map(id => { for (const g in swot) { const f = swot[g].find(x => x.id === id); if (f) return `${grupos[g].letra}${id}: ${f.texto}`; } return ''; }).filter(Boolean).join('; ');
-                    okrHTML += `</div>`;
-                }
-                if (obj.krs.length === 0) { okrHTML += `<p class="text-small"><em>Nenhum KR cadastrado.</em></p>`; }
-                else {
-                    okrHTML += `<table><thead><tr><th style="width:50%">Resultado-Chave</th><th>Tipo</th><th>Meta</th><th>Atual</th><th>Progresso</th></tr></thead><tbody>`;
-                    obj.krs.forEach(kr => {
-                        const prog = calcularProgresso(kr); const cor = prog >= 70 ? 'bg-green' : (prog >= 40 ? 'bg-yellow' : 'bg-red');
-                        const tipoLabel = kr.tipo === 'reduzir' ? `📉 Reduzir (de ${kr.valorInicial})` : `📈 Aumentar`;
-                        okrHTML += `<tr><td>${kr.descricao}</td><td>${tipoLabel}</td><td>${kr.meta} ${kr.unidade}</td><td>${kr.atual} ${kr.unidade}</td><td><div class="progress-bar"><div class="progress-fill ${cor}" style="width:${prog}%">${prog}%</div></div></td></tr>`;
-                    });
-                    okrHTML += `</tbody></table>`;
-                }
+                const krs = obj.krs || [];
+                const media = krs.length ? Math.round(krs.reduce((t, kr) => t + calcularProgresso(kr), 0) / krs.length) : 0;
+                const enderecada = (obj.swot || []).map(id => { for (const g in swot) { const f = swot[g].find(x => x.id === id); if (f) return `<i>${grupos[g].letra}${id} · ${esc(f.texto)}</i>`; } return ''; }).join('');
+                okrHTML += `<div class="obj"><div class="topo-obj"><div><div class="kick">Objetivo ${i + 1}</div><h3>${esc(obj.objetivo)}</h3></div>${krs.length ? `<div class="pct"><b>${media}%</b><small>Progresso</small></div>` : ''}</div>
+                    ${enderecada ? `<div class="end"><strong>SWOT endereçada:</strong> ${enderecada}</div>` : ''}
+                    ${krs.length ? `<table class="kr"><thead><tr><th style="width:44%">Resultado-chave</th><th>Tipo</th><th>Meta</th><th>Atual</th><th style="width:24%">Progresso</th></tr></thead><tbody>${krs.map(kr => `<tr><td>${esc(kr.descricao)}</td><td class="tipo">${kr.tipo === 'reduzir' ? `▼ Reduzir (de ${esc(kr.valorInicial)})` : '▲ Aumentar'}</td><td>${esc(kr.meta)} ${esc(kr.unidade)}</td><td>${esc(kr.atual)} ${esc(kr.unidade)}</td><td>${barra(calcularProgresso(kr))}</td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum resultado-chave cadastrado.</p>'}
+                </div>`;
             });
-            let projHTML = '';
-            if (projetos.length > 0) {
-                projHTML = '<h2>Projetos Vinculados</h2><table><thead><tr><th>Projeto</th><th>Status</th><th>Responsável</th><th>Período</th></tr></thead><tbody>';
-                projetos.forEach(p => {
-                    const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' };
-                    projHTML += `<tr><td>${p.titulo}</td><td>${labels[p.status] || p.status || '—'}</td><td>${p.responsavel || '—'}</td><td>${p.inicio ? formatarData(p.inicio) : '?'} → ${p.fim ? formatarData(p.fim) : '?'}</td></tr>`;
-                });
-                projHTML += '</tbody></table>';
-            }
-            const html = `${cabecalhoDoc('Plano Estratégico', 'Documento de Planejamento do Mandato')}${dirHTML}${fontesHTML}<h2>1. Diagnóstico SWOT</h2>${swotHTML}<h2>2. Cruzamentos Estratégicos FOFA</h2>${fofaHTML || '<p class="text-small"><em>Nenhuma estratégia FOFA registrada.</em></p>'}<h2>3. Objetivos e Resultados-Chave (OKRs)</h2>${okrHTML || '<p class="text-small"><em>Nenhum objetivo cadastrado.</em></p>'}${projHTML}<div class="assinatura"><div class="linha"><div class="risco">Parlamentar</div></div><div class="linha"><div class="risco">Chefe de Gabinete</div></div></div><p class="text-small text-center" style="margin-top:20px;">Documento gerado pelo Painel de OKRs v${VERSION} · ${new Date().toLocaleString('pt-BR')}</p>`;
-            abrirImpressao(html, 'Plano Estratégico — ' + (ciclo.nome || 'Ciclo'));
+            const cap4 = `${capTitulo(4, 'Objetivos e Resultados-Chave')}${okrHTML || '<p class="vazio">Nenhum objetivo cadastrado.</p>'}`;
+
+            // 5. projetos + fontes
+            const labels = { executando: 'Executando', concluido: 'Concluído', cancelado: 'Cancelado' };
+            let projHTML = projetos.length ? `<table class="lista"><thead><tr><th style="width:40%">Projeto</th><th>Status</th><th>Responsável</th><th>Período</th></tr></thead><tbody>${projetos.map(pr => `<tr><td><strong>${esc(pr.titulo)}</strong>${pr.objetivoId ? `<div style="font-size:7.6pt;color:#777;margin-top:.6mm;">${esc((dadosOKR.find(o => o.id === pr.objetivoId) || {}).objetivo || '')}</div>` : ''}</td><td><span class="pill ${esc(pr.status || 'executando')}">${labels[pr.status] || 'Executando'}</span></td><td>${esc(pr.responsavel || '—')}</td><td style="white-space:nowrap;">${pr.inicio ? formatarData(pr.inicio) : '?'} → ${pr.fim ? formatarData(pr.fim) : '?'}</td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum projeto cadastrado.</p>';
+            const fontesHTML = fontes.length ? `<div class="sub-titulo">Fontes Consultadas</div><ul class="fontes">${fontes.map(f => `<li><strong>${esc(f.nome)}</strong>${f.partido ? ` (${esc(f.partido)})` : ''} — <a href="${esc(f.link)}">${esc(f.link)}</a></li>`).join('')}</ul>` : '';
+            const cap5 = `${capTitulo(5, 'Projetos do Mandato')}${projHTML}${fontesHTML}`;
+
+            // 6. conclusão
+            const cap6 = `${capTitulo(6, 'Conclusão')}
+                <div class="texto capitular">${paragrafos(conclusao)}</div>
+                <div class="numeros">
+                    <div><b>${s.swot}</b><span>Fatores SWOT</span></div>
+                    <div><b>${s.fofa}</b><span>Estratégias FOFA</span></div>
+                    <div><b>${s.obj}</b><span>Objetivos</span></div>
+                    <div><b>${s.kr}</b><span>Resultados-chave</span></div>
+                    <div><b>${s.proj}</b><span>Projetos</span></div>
+                    <div><b>${s.progresso}%</b><span>Progresso atual</span></div>
+                </div>
+                <div class="assinaturas"><div><b>${esc(nome)}</b><span>${esc(cargo)}</span></div><div><b>&nbsp;</b><span>Chefe de Gabinete</span></div></div>
+                <div class="nota-final">Documento gerado pelo Painel de OKRs v${VERSION} · ${hoje.toLocaleString('pt-BR')}${ciclo.nome ? ` · Ciclo: ${esc(ciclo.nome)}` : ''}</div>`;
+
+            const cab = `<div class="cab"><div class="esq">${midia.logo ? `<img src="${midia.logo}" alt="">` : ''}Plano Estratégico do Mandato</div><div>${esc(nome)} · ${esc(quad)}</div></div>`;
+            const rod = `<div class="rod"><div>${esc(d.gabinete || d.casa || '')}</div><div class="dir">${esc(d.lema || '')}</div></div>`;
+            const folha = `<table class="folha"><thead><tr><td>${cab}</td></tr></thead><tfoot><tr><td><div class="rod-esp"></div></td></tr></tfoot><tbody>${[cap1, cap2, cap3, cap4, cap5, cap6].map(c => `<tr class="cap"><td>${c}</td></tr>`).join('')}</tbody></table>`;
+
+            const fontesGoogle = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">`;
+            const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Plano Estratégico — ${esc(nome)} — ${esc(quad)}</title>${fontesGoogle}<style>${cssPlano(p, a, opac)}</style></head><body>${camadas}${rod}${capa}${folha}</body></html>`;
+            if (opcoes.somenteHTML) return doc;
+
+            const win = window.open('', '_blank');
+            if (!win) { alert('Permita pop-ups para gerar o Plano Estratégico.'); return; }
+            win.document.write(doc);
+            win.document.close();
+            let impresso = false;
+            const imprimir = () => { if (impresso) return; impresso = true; win.focus(); win.print(); };
+            const esperar = () => (win.document.fonts && win.document.fonts.ready ? win.document.fonts.ready : Promise.resolve()).then(() => setTimeout(imprimir, 400));
+            if (win.document.readyState === 'complete') esperar(); else win.addEventListener('load', esperar);
+            setTimeout(imprimir, 4000); // garantia, caso as fontes demorem
         }
 
         function imprimirCheckinAssinatura() {
@@ -1516,13 +2034,15 @@
             swot = { forcas: [], fraquezas: [], oportunidades: [], ameacas: [] };
             fofa = []; dadosOKR = []; projetos = []; historicoCheckins = []; nextId = 1;
             ciclo = { nome: '', inicio: '', fim: '', ano: new Date().getFullYear() + 1 };
+            preencherCamposDiretrizes();
             salvarEstado(); renderizarFontes(); renderizarSWOT(); renderizarFOFA(); renderizarOKRs(); renderizarProjetos(); atualizarSelectCheckin(); renderizarHistorico(); renderizarPrestacao(); atualizarDashboard(); atualizarDisplayCiclo();
         }
         
         function carregarExemplo() {
             if (!confirm('Isso substituirá todos os dados atuais por um exemplo. Continuar?')) return;
             limparTudo();
-            diretrizes = { missao: 'Representar a população de Porto Velho com foco em resultados.', visao: 'Ser referência em gestão pública até 2028.', valores: 'Ética, Transparência, Inovação.', lema: 'Por um mandato de resultados!' };
+            diretrizes = { missao: 'Representar a população de Porto Velho com foco em resultados.', visao: 'Ser referência em gestão pública até 2028.', valores: 'Ética, Transparência, Inovação.', lema: 'Por um mandato de resultados!', nome: 'João da Silva', cargo: 'Deputado Estadual', partido: 'Partido Exemplo (PEX)', quadrienio: '2027–2030', casa: 'Assembleia Legislativa do Estado de Rondônia', gabinete: 'Gabinete do Deputado João da Silva', corPrimaria: '#0B2E59', corDestaque: '#C9A227', molduraModo: 'auto', opacidade: '12' };
+            preencherCamposDiretrizes();
             document.getElementById('dir-missao').value = diretrizes.missao; document.getElementById('dir-visao').value = diretrizes.visao; document.getElementById('dir-valores').value = diretrizes.valores; document.getElementById('dir-lema').value = diretrizes.lema;
             fontes = [{ id: 99, nome: 'João da Silva', partido: 'PT', link: 'https://divulgacandcontas.tse.jus.br/' }];
             ciclo = { nome: '1º Trimestre / 2027', inicio: '2027-01-01', fim: '2027-03-31', ano: 2027 };
